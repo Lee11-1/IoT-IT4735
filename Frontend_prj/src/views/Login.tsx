@@ -1,6 +1,6 @@
 // ...existing code...
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { authenticate } from '../services/auth'
 
 function Login() {
@@ -21,11 +21,11 @@ function Login() {
 
     setSubmitting(true)
     try {
-      const ok = await authenticate({ email, password })
-      if (ok) {
+      const result = await authenticate({ email, password })
+      if (result.success) {
         navigate('/')
       } else {
-        setError('Thông tin đăng nhập không đúng')
+        setError(result.message || 'Thông tin đăng nhập không đúng')
       }
     } finally {
       setSubmitting(false)
@@ -50,6 +50,7 @@ function Login() {
                   padding: '12px 14px',
                   borderRadius: 6,
                   border: '1px solid #979797ff',
+                  color: 'black',
                   backgroundColor: 'white',
                   fontSize: 16,
                   boxSizing: 'border-box', 
@@ -70,6 +71,7 @@ function Login() {
                   padding: '12px 14px',
                   borderRadius: 6,
                   border: '1px solid #979797ff',
+                  color: 'black',
                   backgroundColor: 'white',
                   fontSize: 16,
                   boxSizing: 'border-box', 
@@ -98,6 +100,19 @@ function Login() {
             >
               {submitting ? 'Đang đăng nhập...' : 'Đăng nhập'}
             </button>
+            <div style={{ textAlign: 'center', marginTop: 16 }}>
+              <span style={{ color: '#606770' }}>Chưa có tài khoản? </span>
+              <Link 
+                to="/signup" 
+                style={{ 
+                  color: '#1877f2', 
+                  textDecoration: 'none', 
+                  fontWeight: 'bold' 
+                }}
+              >
+                Đăng ký
+              </Link>
+            </div>
           </div>
         </form>
       </div>
@@ -106,3 +121,4 @@ function Login() {
 }
 
 export default Login
+
