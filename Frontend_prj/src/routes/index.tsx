@@ -1,7 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom'
-import Home from '../views/Home.tsx'
-import Login from '../views/Login.tsx'
-import Signup from '../views/Signup.tsx'
+import Home from '../pages/Home.tsx'
+import Login from '../pages/Login.tsx'
+import Signup from '../pages/Signup.tsx'
 
 const router = createBrowserRouter([
   { path: '/', element: <Home /> },
