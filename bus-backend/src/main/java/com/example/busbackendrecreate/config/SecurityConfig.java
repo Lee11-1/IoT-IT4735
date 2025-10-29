@@ -33,19 +33,19 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                // ✅ Tắt CSRF theo cú pháp mới
+                // Tắt CSRF theo cú pháp mới
                 .csrf(csrf -> csrf.disable())
 
-                // ✅ Cho phép các request không cần token
+                // Cho phép các request không cần token
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**", "/h2-console/**", "/actuator/**").permitAll()
                         .anyRequest().authenticated()
                 )
 
-                // ✅ Cho phép hiển thị H2 Console
+                // Cho phép hiển thị H2 Console
                 .headers(headers -> headers.frameOptions(frame -> frame.disable()))
 
-                // ✅ Thêm JWT filter trước UsernamePasswordAuthenticationFilter
+                // Thêm JWT filter trước UsernamePasswordAuthenticationFilter
                 .addFilterBefore(jwtFilter(), org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
