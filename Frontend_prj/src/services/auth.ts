@@ -75,7 +75,7 @@ export async function register(userData: RegisterData): Promise<{ success: boole
     }
   } catch (error) {
     console.error('Register error:', error)
-    return { success: false, message: 'Lỗi kết nối đến server' }
+    return { success: false, message: 'Lỗi kết nối đến server ' }
   }
 }
 
