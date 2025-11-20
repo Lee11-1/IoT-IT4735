@@ -1,4 +1,4 @@
-#define IR_SENSOR 15   // chân tín hiệu OUT của cảm biến
+#define IR_SENSOR 4  // chân tín hiệu OUT của cảm biến
 
 void setup() {
   Serial.begin(115200);
