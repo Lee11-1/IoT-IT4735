@@ -1,0 +1,33 @@
+const express = require('express');
+const bodyParser = require('body-parser');
+const cors = require('cors');
+const userRoutes = require('./routes/userRoutes');
+const busRoutes = require('./routes/busRoutes');
+const passengerRoutes = require('./routes/passengerRoutes');
+const deviceRoutes = require('./routes/deviceRoutes');
+
+require('dotenv').config();
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+// Middleware
+app.use(cors()); // Cho phép gọi API từ bên ngoài (Frontend)
+app.use(bodyParser.json());
+
+// Routes
+app.use('/api/users', userRoutes);
+app.use('/api/transport', busRoutes);
+app.use('/api/passengers', passengerRoutes);
+app.use('/api/devices', deviceRoutes);
+
+// Root route
+app.get('/', (req, res) => {
+    res.send('Hệ thống Quản lý Người dùng đang chạy!');
+}); 
+
+app.listen(PORT, () => {
+  console.log(`\n=============================================`);
+  console.log(`🚀 Server đang chạy tại: http://localhost:${PORT}`);
+  console.log(`=============================================\n`);
+});
