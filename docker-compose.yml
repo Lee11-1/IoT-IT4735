@@ -6,9 +6,9 @@ services:
     image: postgres:15-alpine
     container_name: bus_postgres_db
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: admin
-      POSTGRES_DB: BusBoardingTrackerDB
+      POSTGRES_USER:  ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
     volumes:
       # Map dữ liệu ra ngoài để không bị mất khi tắt container
       - pg_data:/var/lib/postgresql/data
@@ -28,9 +28,9 @@ services:
       # Cấu hình kết nối DB
       DB_HOST: db           
       DB_PORT: 5432
-      DB_USER: postgres
-      DB_PASSWORD: admin
-      DB_NAME: BusBoardingTrackerDB
+      DB_USER:  ${DB_USER}
+      DB_PASSWORD:  ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
     depends_on:
       - db
     networks:
