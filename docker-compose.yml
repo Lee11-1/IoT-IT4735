@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  # 1. Database Service (PostgreSQL)
+  db:
+    image: postgres:15-alpine
+    container_name: bus_postgres_db
+    environment:
+      POSTGRES_USER: myuser
+      POSTGRES_PASSWORD: mypassword
+      POSTGRES_DB: bus_management_db
+    volumes:
+      # Map dữ liệu ra ngoài để không bị mất khi tắt container
+      - pg_data:/var/lib/postgresql/data
+      
+      # TỰ ĐỘNG CHẠY SQL CỦA BẠN:
+      # Docker sẽ chạy tất cả file .sql trong folder này theo thứ tự a-z
+      - ./db:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432"
+    networks:
+      - bus-network
+
+  # 2. Node.js App Service
+  app:
+    build: ./BackEnd/BusBoardingTracker
+    container_name: bus_node_app
+    ports:
+      - "3000:3000"
+    environment:
+      # Cấu hình kết nối DB
+      DB_HOST: db            # Quan trọng: Phải trùng tên service 'db' ở trên
+      DB_PORT: 5432
+      DB_USER: myuser
+      DB_PASS: mypassword
+      DB_NAME: bus_management_db
+    depends_on:
+      - db
+    networks:
+      - bus-network
+    volumes:
+      # Map thư mục app hiện tại vào thư mục /app trong container
+      - ./Backend/BusBoardingTracker:/app
+      # QUAN TRỌNG: Giữ lại node_modules của container, không cho máy thật ghi đè lên
+      - /Backend/BusBoardingTracker/node_modules
+    command: npm run dev
+
+volumes:
+  pg_data:
+
+networks:
+  bus-network:
+    driver: bridge
