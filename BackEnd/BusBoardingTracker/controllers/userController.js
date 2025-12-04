@@ -96,7 +96,6 @@ exports.updateProfile = async (req, res) => {
 // FC-01-05: Khóa User
 exports.toggleAccountLock = async (req, res) => {
     const { targetUserId, isLocked } = req.body; 
-    console.log(targetUserId, isLocked)
 
     // Không cho phép tự khóa chính mình
     if (parseInt(targetUserId) === req.user.id) {
