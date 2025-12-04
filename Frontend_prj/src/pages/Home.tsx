@@ -3,7 +3,6 @@ import MainLayout from '../layouts/MainLayout';
 
 export default function Home() {
   return (
-    <MainLayout>
       <div style={{ 
         padding: '40px 24px',
         width: '100%',
@@ -53,6 +52,5 @@ export default function Home() {
           </div>
         </div>
       </div>
-    </MainLayout>
   );
 }

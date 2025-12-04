@@ -96,6 +96,7 @@ exports.updateProfile = async (req, res) => {
 // FC-01-05: Khóa User
 exports.toggleAccountLock = async (req, res) => {
     const { targetUserId, isLocked } = req.body; 
+    console.log(targetUserId, isLocked)
 
     // Không cho phép tự khóa chính mình
     if (parseInt(targetUserId) === req.user.id) {
@@ -112,4 +113,27 @@ exports.toggleAccountLock = async (req, res) => {
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
+};
+
+exports.getAllUser = async (req, res) => {
+      try {
+    const result = await pool.query(`
+      SELECT id, employee_code, full_name, email, phone, avatar_url, role, is_locked
+      FROM users
+      ORDER BY id ASC
+    `);
+
+    return res.status(200).json({
+      success: true,
+      data: result.rows
+    });
+
+  } catch (error) {
+    console.error("Error getAllUser:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error"
+    });
+  }
+
 };

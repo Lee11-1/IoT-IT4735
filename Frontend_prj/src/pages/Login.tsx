@@ -1,6 +1,6 @@
 // ...existing code...
 import { useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { authenticate } from '../services/auth'
 
 function Login() {
@@ -100,19 +100,6 @@ function Login() {
             >
               {submitting ? 'Đang đăng nhập...' : 'Đăng nhập'}
             </button>
-            <div style={{ textAlign: 'center', marginTop: 16 }}>
-              <span style={{ color: '#606770' }}>Chưa có tài khoản? </span>
-              <Link 
-                to="/signup" 
-                style={{ 
-                  color: '#1877f2', 
-                  textDecoration: 'none', 
-                  fontWeight: 'bold' 
-                }}
-              >
-                Đăng ký
-              </Link>
-            </div>
           </div>
         </form>
       </div>
