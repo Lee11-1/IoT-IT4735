@@ -1,15 +1,20 @@
 import { API_BASE_URL, API_ENDPOINTS } from '../config/api'
-
+import { apiClient } from "../utils/apiClient";
 export type Credentials = {
   email: string
   password: string
 }
 
 export type RegisterData = {
-  firstName: string
-  lastName: string
-  email: string
-  password: string
+  id?: number;
+  employee_code?: string;
+  email: string;
+  phone?: string;
+  password?: string;
+  full_name?: string;
+  avatar_url?: string;
+  role: string;
+  is_locked?: boolean;
 }
 
 export type UserInfo = {
@@ -29,7 +34,7 @@ export async function authenticate(credentials: Credentials): Promise<{ success:
   const identifier = email
 
   try {
-    const response = await fetch(`${API_BASE_URL}${API_ENDPOINTS.AUTH.LOGIN}`, {
+    const response = await apiClient(`${API_BASE_URL}${API_ENDPOINTS.AUTH.LOGIN}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -80,30 +85,72 @@ export function getUserInfo(): UserInfo | null {
   return null
 }
 
-export async function register(userData: RegisterData): Promise<{ success: boolean; message?: string }> {
-  const { firstName, lastName, email, password } = userData
+export async function create(userData: RegisterData): Promise<{ success: boolean; message?: string }> {
+const { employee_code, email, phone, password, full_name, avatar_url, role, is_locked,
+} = userData;
 
-  try {
-    const response = await fetch(`${API_BASE_URL}${API_ENDPOINTS.AUTH.REGISTER}`, {
-      method: 'POST',
+try {
+  const response = await apiClient(`${API_BASE_URL}${API_ENDPOINTS.AUTH.CREATE}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      employee_code,
+      email,
+      phone,
+      password,
+      full_name,
+      avatar_url,
+      role,
+      is_locked,
+    }),
+  });
+
+  const data = await response.json();
+
+  if (response.ok) {
+    return { success: true };
+  } else {
+    return {
+      success: false,
+      message: data.message || "Tạo user thất bại",
+    };
+  }
+} catch (error) {
+  console.error("Create user error:", error);
+  return { success: false, message: "Lỗi kết nối đến server" };
+}
+}
+
+
+export const fetchUsers = async (page: number, limit: number, filters: any = {} ) => {
+    const query = new URLSearchParams({
+      page: String(page),
+      limit: String(limit),
+      ...filters
+    });
+
+    const res = await apiClient(`${API_BASE_URL}${API_ENDPOINTS.AUTH.GETALL}`, {
+      method: "GET",
+    });
+
+    return res.json();
+};
+
+export const updateStatus = async ( targetUserId: number, isLocked: boolean) => {
+  const res = await apiClient(`${API_BASE_URL}${API_ENDPOINTS.AUTH.UPDATESTATUS}`, {
+    method: "POST",
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ firstName, lastName, email, password }),
-    })
+      body: JSON.stringify({ targetUserId, isLocked}),
+  });
 
-    const data = await response.json()
 
-    if (response.ok) {
-      return { success: true }
-    } else {
-      return { success: false, message: data.message || 'Đăng ký thất bại' }
-    }
-  } catch (error) {
-    console.error('Register error:', error)
-    return { success: false, message: 'Lỗi kết nối đến server ' }
-  }
-}
+  return res.json();
+};
+
 
 
 

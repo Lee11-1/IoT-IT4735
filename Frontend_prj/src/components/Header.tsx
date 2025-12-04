@@ -2,6 +2,7 @@ import { Layout, Input, Avatar, Badge, Space, Dropdown, List, Menu } from 'antd'
 import { BellOutlined, SearchOutlined, UserOutlined, LogoutOutlined, SettingOutlined, ProfileOutlined, MenuOutlined } from '@ant-design/icons';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { logout } from '../services/auth';
 
 const { Header } = Layout;
 
@@ -17,6 +18,12 @@ export default function AppHeader() {
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
   const [searchVisible, setSearchVisible] = useState(false);
+
+  
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
   // Cập nhật thời gian
   useEffect(() => {
     const updateTime = () => {
@@ -81,7 +88,7 @@ export default function AppHeader() {
         { key: 'profile', label: 'Profile', icon: <ProfileOutlined />, onClick: () => navigate('/profile') },
         { key: 'settings', label: 'Setting', icon: <SettingOutlined />, onClick: () => navigate('/settings') },
         { type: 'divider' },
-        { key: 'logout', label: 'Logout', icon: <LogoutOutlined />, danger: true, onClick: () => navigate('/login') },
+        { key: 'logout', label: 'Logout', icon: <LogoutOutlined />, danger: true, onClick: handleLogout },
       ]}
     />
   );

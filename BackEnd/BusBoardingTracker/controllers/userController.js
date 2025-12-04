@@ -113,3 +113,26 @@ exports.toggleAccountLock = async (req, res) => {
         res.status(500).json({ error: err.message });
     }
 };
+
+exports.getAllUser = async (req, res) => {
+      try {
+    const result = await pool.query(`
+      SELECT id, employee_code, full_name, email, phone, avatar_url, role, is_locked
+      FROM users
+      ORDER BY id ASC
+    `);
+
+    return res.status(200).json({
+      success: true,
+      data: result.rows
+    });
+
+  } catch (error) {
+    console.error("Error getAllUser:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error"
+    });
+  }
+
+};
