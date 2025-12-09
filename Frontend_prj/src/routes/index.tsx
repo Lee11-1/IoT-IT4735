@@ -5,7 +5,10 @@ import Users from '../pages/Users.tsx'
 import ProtectedRoute from '../components/ProtectedRoute.tsx'
 import PublicRoute from '../components/PublicRoute.tsx'
 import MainLayout from '../layouts/MainLayout.tsx'
-
+import AdminBusManager from '../pages/Vehicles.tsx'
+import AdminRouteManager from '../pages/Routes.tsx'
+import AdminAssignmentManager from '../pages/Assignments.tsx'
+import AdminIncidentManager from '../pages/Incident.tsx'
 const router = createBrowserRouter([
   { 
     path: '/', 
@@ -31,6 +34,46 @@ const router = createBrowserRouter([
       <ProtectedRoute>
         <MainLayout>
           <Users />
+        </MainLayout>
+      </ProtectedRoute>
+    )
+  },
+  { 
+    path: '/vehicles', 
+    element: (
+      <ProtectedRoute>
+        <MainLayout>
+          <AdminBusManager />
+        </MainLayout>
+      </ProtectedRoute>
+    )
+  },
+  { 
+    path: '/routes', 
+    element: (
+      <ProtectedRoute>
+        <MainLayout>
+          <AdminRouteManager />
+        </MainLayout>
+      </ProtectedRoute>
+    )
+  },
+  { 
+    path: '/assignments', 
+    element: (
+      <ProtectedRoute>
+        <MainLayout>
+          <AdminAssignmentManager />
+        </MainLayout>
+      </ProtectedRoute>
+    )
+  },
+  { 
+    path: '/incidents', 
+    element: (
+      <ProtectedRoute>
+        <MainLayout>
+          <AdminIncidentManager />
         </MainLayout>
       </ProtectedRoute>
     )

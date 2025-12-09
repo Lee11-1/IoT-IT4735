@@ -150,7 +150,9 @@ export const updateStatus = async ( targetUserId: number, isLocked: boolean) => 
 
   return res.json();
 };
-
+export function getToken(): string | null {
+  return localStorage.getItem('auth_token');
+}
 
 
 
