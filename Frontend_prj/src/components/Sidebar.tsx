@@ -3,7 +3,7 @@ import { Menu } from 'antd';
 import type { MenuProps } from 'antd';
 import { useLocation, Link } from 'react-router-dom';
 import { getUserInfo } from '../services/auth';
-import { DashboardOutlined, CarOutlined, UserOutlined, RadarChartOutlined,HeatMapOutlined, UsergroupAddOutlined } from '@ant-design/icons';
+import { DashboardOutlined, CarOutlined, UserOutlined, RadarChartOutlined,HeatMapOutlined, UsergroupAddOutlined,ScheduleOutlined,BugOutlined } from '@ant-design/icons';
 
 type MenuItem = Required<MenuProps>['items'][number];
 
@@ -22,10 +22,12 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed }) => {
 
   const menuConfig = [
     { path: '/', label: 'Dashboard', icon: <DashboardOutlined />, roles: ['system_admin', 'admin', 'user'] },
-    { path: '/vehicles', label: 'Vehicles', icon: <CarOutlined />, roles: ['system_admin', 'admin', 'user'] },
     { path: '/users', label: 'Users', icon: <UserOutlined />, roles: ['system_admin'] },
-    { path: '/sensors', label: 'Sensors', icon: <RadarChartOutlined />, roles: ['system_admin', 'admin'] },
+    { path: '/vehicles', label: 'Vehicles', icon: <CarOutlined />, roles: ['system_admin', 'admin', 'user'] },
     { path: '/routes', label: 'Routes', icon: <HeatMapOutlined />, roles: ['system_admin', 'admin'] },
+    { path: '/assignments', label: 'Assisgments', icon: <ScheduleOutlined />, roles: ['system_admin', 'admin'] },
+    { path: '/incidents', label: 'Incidents', icon: <BugOutlined />, roles: ['system_admin', 'admin'] },
+    { path: '/sensors', label: 'Sensors', icon: <RadarChartOutlined />, roles: ['system_admin', 'admin'] },
     { path: '/drivers', label: 'Drivers', icon: <UsergroupAddOutlined />, roles: [ 'admin'] },
   ];
 
