@@ -338,7 +338,7 @@ void loop() {
   lastUid = uidStr;
   
   // Topic bây giờ là: [Mã_Định_Danh]/rfid
-  publishMessage(getTopic("rfid"), uidStr, false);
+  publishMessage(getTopic("rfid/in"), uidStr, false);
   
   showLCD("Card:", uidStr);
   delay(1000);
