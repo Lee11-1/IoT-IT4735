@@ -13,10 +13,11 @@ interface DataTableProps<T> {
   searchPlaceholder?: string;
   searchFields?: (keyof T)[];
   extraButtons?: React.ReactNode;
+  onRow?: (record: T) => any;
 }
 
 function DataTable<T extends object>({
-  title, columns, dataSource, loading, onReload, onAdd,
+  title, columns, dataSource, loading, onReload, onAdd, onRow = undefined,
   searchPlaceholder = "Tìm kiếm...", searchFields = [], extraButtons
 }: DataTableProps<T>) {
   
@@ -84,7 +85,11 @@ function DataTable<T extends object>({
         loading={loading}
         bordered
         scroll={{ x: 900 }} 
-        
+        onRow={onRow ? (record => {
+          const props = onRow(record) || {};
+          const style = { cursor: props.onClick ? 'pointer' : (props.style || undefined), ...(props.style || {}) };
+          return { ...props, style };
+        }) : undefined}
         pagination={{
           defaultPageSize: 10,
           showSizeChanger: true,

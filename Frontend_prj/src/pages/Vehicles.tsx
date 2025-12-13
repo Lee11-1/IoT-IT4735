@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button, Modal, Form, Input, InputNumber, Select, Tag, Space, message, Popconfirm,Row,Col } from 'antd';
 import { EditOutlined, DeleteOutlined, CarOutlined, WifiOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
@@ -20,6 +21,7 @@ const AdminBusManager: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingBus, setEditingBus] = useState<BusResponse | null>(null);
   const [form] = Form.useForm();
+  const navigate = useNavigate();
 
   // Load Data
   const fetchBuses = async () => {
@@ -79,6 +81,8 @@ const AdminBusManager: React.FC = () => {
     }
   };
 
+    // passenger page will fetch details itself; no modal fetch here
+
   // Cấu hình Cột
   const columns: ColumnsType<BusResponse> = [
     { title: 'ID', dataIndex: 'id', width: 60, align: 'center', sorter: (a, b) => a.id - b.id },
@@ -119,6 +123,11 @@ const AdminBusManager: React.FC = () => {
         loading={loading}
         onReload={fetchBuses}
         onAdd={() => handleOpenModal()}
+        onRow={(record: BusResponse) => ({
+          onClick: () => {
+            navigate(`/vehicles/${record.id}/passenger`);
+          }
+        })}
         searchPlaceholder="Tìm biển số, mã IoT..."
         searchFields={['license_plate', 'iot_device_id']} // Tự động tìm trên 2 trường này
       />

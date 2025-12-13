@@ -41,4 +41,8 @@ export const API_ENDPOINTS = {
     UPDATE_INCIDENT: (id: number) =>
       `/api/transport/incidents/${id}/status`,   
   },
+  PASSENGER: {
+    COUNT:  `/api/passengers/count`, 
+    HISTORY: `/api/passengers/history`,
+  },
 } as const;

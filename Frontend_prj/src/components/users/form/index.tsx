@@ -101,8 +101,8 @@ const UserForm: React.FC<UserFormProps> = ({
           placeholder="Select role"
           options={[
             { label: 'System Admin', value: 'system_admin' },
-            { label: 'Admin', value: 'admin' },
-            { label: 'Manager', value: 'manager' },
+            { label: 'Manager', value: 'admin' },
+            { label: 'Driver', value: 'driver' },
             { label: 'User', value: 'user' },
           ]}
         />
