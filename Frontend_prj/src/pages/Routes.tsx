@@ -3,6 +3,7 @@ import { Button, Modal, Form, Input, InputNumber, Space, message, Popconfirm, To
 import { EditOutlined, DeleteOutlined, EnvironmentOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import DataTable from '../components/DataTable';
+import { getUserInfo } from '../services/auth';
 
 import { getAllRoutes, createRoute, updateRoute, deleteRoute } from '../services/bus';
 import type {RouteData} from '../services/bus'
@@ -17,6 +18,11 @@ const AdminRouteManager: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingRoute, setEditingRoute] = useState<RouteResponse | null>(null);
   const [form] = Form.useForm();
+ 
+  const userInfo = getUserInfo();
+  const userRole = userInfo?.role || '';
+
+  const canManage = userRole !== 'user'; 
 
   const fetchRoutes = async () => {
     setLoading(true);
@@ -33,6 +39,8 @@ const AdminRouteManager: React.FC = () => {
   useEffect(() => { fetchRoutes(); }, []);
 
   const handleOpenModal = (route?: RouteResponse) => {
+    if (!canManage) return;
+
     if (route) {
       setEditingRoute(route);
       const stopsString = Array.isArray(route.stops) ? route.stops.join(', ') : '';
@@ -97,7 +105,9 @@ const AdminRouteManager: React.FC = () => {
         </Tooltip>
       ),
     },
-    {
+       ...(canManage
+    ? [
+       {
       title: 'Hành động',
       width: 150,
       render: (_, record) => (
@@ -108,7 +118,9 @@ const AdminRouteManager: React.FC = () => {
           </Popconfirm>
         </Space>
       ),
-    },
+    }
+    ] : [])
+   
   ];
 
   return (
@@ -119,7 +131,7 @@ const AdminRouteManager: React.FC = () => {
         dataSource={routes}
         loading={loading}
         onReload={fetchRoutes}
-        onAdd={() => handleOpenModal()}
+        onAdd={canManage ? () => handleOpenModal() : undefined}
         searchPlaceholder="Tìm tên tuyến, điểm đi/đến..."
         searchFields={['route_name', 'start_point', 'end_point']} 
       />

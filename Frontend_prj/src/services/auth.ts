@@ -122,7 +122,48 @@ try {
   return { success: false, message: "Lỗi kết nối đến server" };
 }
 }
+export async function updateUserInfo(
+  userData: RegisterData
+): Promise<{ success: boolean; message?: string }> {
 
+  const {id, employee_code, email, phone, password, full_name, avatar_url, role, is_locked,
+  } = userData;
+
+  try {
+    const res = await apiClient(
+      `${API_BASE_URL}${API_ENDPOINTS.AUTH.UPDATEUSER}`,
+      {
+        method: "POST", 
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({id, employee_code, email, phone, full_name, role, is_locked, avatar_url,
+          ...(password ? { password } : {}), 
+        }),
+      }
+    );
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      return {
+        success: false,
+        message: data?.message || "Cập nhật người dùng thất bại",
+      };
+    }
+
+    return {
+      success: true,
+      message: data?.message || "Cập nhật thành công",
+    };
+  } catch (error: any) {
+    console.error("updateUserInfo error:", error);
+    return {
+      success: false,
+      message: error?.message || "Lỗi hệ thống",
+    };
+  }
+}
 
 export const fetchUsers = async (page: number, limit: number, filters: any = {} ) => {
     const query = new URLSearchParams({

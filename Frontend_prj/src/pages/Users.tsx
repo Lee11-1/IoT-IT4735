@@ -3,10 +3,9 @@ import Filter from '../components/Filter';
 import type { FilterField, FilterValues } from '../components/Filter';
 import UsersTable from '../components/users/table';
 import type { User } from '../components/users/table';
-import { getUserInfo } from '../services/auth';
 import CreateUserDialog from '../components/users/dialog/create';
 import EditUserDialog from '../components/users/dialog/edit';
-import { fetchUsers, updateStatus } from "../services/auth";
+import { fetchUsers, updateStatus, getUserInfo } from "../services/auth";
 
 const UsersPage = () => {
   const [data, setData] = useState<User[]>([]);

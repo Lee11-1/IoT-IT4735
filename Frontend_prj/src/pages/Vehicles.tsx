@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button, Modal, Form, Input, InputNumber, Select, Tag, Space, message, Popconfirm,Row,Col } from 'antd';
 import { EditOutlined, DeleteOutlined, CarOutlined, WifiOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
+import { getUserInfo } from '../services/auth';
 
 import DataTable from '../components/DataTable';
 import type {BusData} from '../services/bus'
@@ -22,6 +23,12 @@ const AdminBusManager: React.FC = () => {
   const [editingBus, setEditingBus] = useState<BusResponse | null>(null);
   const [form] = Form.useForm();
   const navigate = useNavigate();
+  
+  const userInfo = getUserInfo();
+  const userRole = userInfo?.role || '';
+
+  const canManage = userRole !== 'user'; 
+
 
   // Load Data
   const fetchBuses = async () => {
@@ -40,6 +47,7 @@ const AdminBusManager: React.FC = () => {
 
   // Modal Handlers
   const handleOpenModal = (bus?: BusResponse) => {
+    if (!canManage) return;
     if (bus) {
       setEditingBus(bus);
       form.setFieldsValue(bus);
@@ -99,18 +107,40 @@ const AdminBusManager: React.FC = () => {
         return <Tag color={color}>{status?.toUpperCase()}</Tag>;
       },
     },
-    {
-      title: 'Hành động',
-      width: 150,
-      render: (_, record) => (
-        <Space>
-          <Button icon={<EditOutlined />} size="small" onClick={() => handleOpenModal(record)} />
-          <Popconfirm title="Xóa xe này?" onConfirm={() => handleDelete(record.id)}>
-            <Button icon={<DeleteOutlined />} size="small" danger />
-          </Popconfirm>
-        </Space>
-      ),
-    },
+   ...(canManage
+    ? [
+        {
+          title: 'Hành động',
+          width: 150,
+          render: (_: any, record: BusResponse) => (
+            <Space>
+              <Button
+                icon={<EditOutlined />}
+                size="small"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleOpenModal(record);
+                }}
+              />
+              <Popconfirm
+                title="Xóa xe này?"
+                onConfirm={(e) => {
+                  e?.stopPropagation();
+                  handleDelete(record.id);
+                }}
+              >
+                <Button
+                  icon={<DeleteOutlined />}
+                  size="small"
+                  danger
+                  onClick={(e) => e.stopPropagation()}
+                />
+              </Popconfirm>
+            </Space>
+          ),
+        },
+      ]
+    : []),
   ];
 
   return (
@@ -122,14 +152,14 @@ const AdminBusManager: React.FC = () => {
         dataSource={buses}
         loading={loading}
         onReload={fetchBuses}
-        onAdd={() => handleOpenModal()}
+        onAdd={canManage ? () => handleOpenModal() : undefined}
         onRow={(record: BusResponse) => ({
           onClick: () => {
             navigate(`/vehicles/${record.id}/passenger`);
           }
         })}
         searchPlaceholder="Tìm biển số, mã IoT..."
-        searchFields={['license_plate', 'iot_device_id']} // Tự động tìm trên 2 trường này
+        searchFields={['license_plate', 'iot_device_id']} 
       />
 
       <Modal

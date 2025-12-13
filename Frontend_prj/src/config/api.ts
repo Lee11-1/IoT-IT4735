@@ -9,6 +9,7 @@ export const API_ENDPOINTS = {
     REFRESH: '/api/users/refresh',
     GETALL: '/api/users',
     UPDATESTATUS: '/api/users/lock-user',
+    UPDATEUSER: `/api/users/update`,
   },
 
   BUS: {
