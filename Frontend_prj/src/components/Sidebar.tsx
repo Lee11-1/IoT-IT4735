@@ -28,7 +28,7 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed }) => {
     { path: '/assignments', label: 'Assisgments', icon: <ScheduleOutlined />, roles: ['system_admin', 'admin'] },
     { path: '/incidents', label: 'Incidents', icon: <BugOutlined />, roles: ['system_admin', 'admin'] },
     { path: '/sensors', label: 'Sensors', icon: <RadarChartOutlined />, roles: ['system_admin', 'admin'] },
-    { path: '/drivers', label: 'Drivers', icon: <UsergroupAddOutlined />, roles: [ 'admin'] },
+    { path: '/drivers', label: 'Drivers', icon: <UsergroupAddOutlined />, roles: [ 'admin', 'system_admin'] },
   ];
 
   const items: MenuItem[] = useMemo(() => {

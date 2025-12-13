@@ -9,6 +9,7 @@ import AdminBusManager from '../pages/Vehicles.tsx'
 import AdminRouteManager from '../pages/Routes.tsx'
 import AdminAssignmentManager from '../pages/Assignments.tsx'
 import AdminIncidentManager from '../pages/Incident.tsx'
+import VehiclePassengers from '../pages/VehiclePassengers.tsx'
 const router = createBrowserRouter([
   { 
     path: '/', 
@@ -54,6 +55,16 @@ const router = createBrowserRouter([
       <ProtectedRoute>
         <MainLayout>
           <AdminRouteManager />
+        </MainLayout>
+      </ProtectedRoute>
+    )
+  },
+  { 
+    path: '/vehicles/:id/passenger', 
+    element: (
+      <ProtectedRoute>
+        <MainLayout>
+          <VehiclePassengers />
         </MainLayout>
       </ProtectedRoute>
     )
