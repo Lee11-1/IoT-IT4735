@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { Modal, message } from 'antd';
 import UserForm from '../../form';
+import { updateUserInfo } from '../../../../services/auth';
 
 interface EditUserDialogProps {
   open: boolean;
   onClose: () => void;
-  userData: any;            
+  userData: any;
   onUpdated?: (updated: any) => void;
 }
 
@@ -15,26 +16,42 @@ const EditUserDialog: React.FC<EditUserDialogProps> = ({
   userData,
   onUpdated
 }) => {
-
   const [loading, setLoading] = useState(false);
 
   const handleUpdate = async (formValues: any) => {
+    if (!userData?.id) {
+      message.error('Thiếu ID người dùng');
+      return;
+    }
+
     setLoading(true);
+    try {
+      const res = await updateUserInfo({
+        ...formValues,
+        id: userData.id, // ✅ bắt buộc
+      });
 
-    setTimeout(() => {
-      setLoading(false);
+      if (!res.success) {
+        message.error(res.message || 'Cập nhật thất bại');
+        return;
+      }
 
+      message.success(res.message || 'Cập nhật người dùng thành công');
+
+      // 👉 merge data mới để update table ngay
       const updatedUser = {
         ...userData,
-        ...formValues
+        ...formValues,
       };
 
-      message.success("User updated successfully (hardcoded)");
-      console.log("Updated user:", updatedUser);
-
-      onUpdated && onUpdated(updatedUser);
+      onUpdated?.(updatedUser);
       onClose();
-    }, 1000);
+    } catch (error) {
+      console.error(error);
+      message.error('Lỗi hệ thống');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleCancel = () => {
