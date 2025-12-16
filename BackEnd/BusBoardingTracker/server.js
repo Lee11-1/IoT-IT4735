@@ -5,7 +5,7 @@ const userRoutes = require('./routes/userRoutes');
 const busRoutes = require('./routes/busRoutes');
 const passengerRoutes = require('./routes/passengerRoutes');
 const deviceRoutes = require('./routes/deviceRoutes');
-
+const {mqttController} = require('./utils/MQTT')
 require('dotenv').config();
 
 const app = express();
@@ -14,6 +14,9 @@ const PORT = process.env.PORT || 3000;
 // Middleware
 app.use(cors()); // Cho phép gọi API từ bên ngoài (Frontend)
 app.use(bodyParser.json());
+
+//MQTT
+mqttController();
 
 // Routes
 app.use('/api/users', userRoutes);
