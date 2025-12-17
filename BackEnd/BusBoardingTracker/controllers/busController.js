@@ -301,6 +301,7 @@ exports.getMySessions = async (req, res) => {
       `SELECT a.id AS assignment_id,
               a.start_time, a.end_time, a.status,
               b.license_plate,
+              b.iot_device_id,
               r.route_name, r.stops
        FROM assignments a
        JOIN buses b ON b.id = a.bus_id

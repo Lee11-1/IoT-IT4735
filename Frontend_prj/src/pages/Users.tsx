@@ -1,166 +1,198 @@
-import { useState, useEffect } from 'react';
-import Filter from '../components/Filter';
-import type { FilterField, FilterValues } from '../components/Filter';
-import UsersTable from '../components/users/table';
-import type { User } from '../components/users/table';
+import React, { useState, useEffect } from 'react';
+import { 
+  Tag, Button, Space, message, Switch, Popconfirm, Avatar 
+} from 'antd';
+import { 
+  EditOutlined, DeleteOutlined, UserOutlined, TeamOutlined 
+} from '@ant-design/icons';
+import type { ColumnsType } from 'antd/es/table';
+import DataTable from '../components/DataTable';
 import CreateUserDialog from '../components/users/dialog/create';
 import EditUserDialog from '../components/users/dialog/edit';
+
 import { fetchUsers, updateStatus, getUserInfo } from "../services/auth";
+import type { User } from '../components/users/table'; 
 
-const UsersPage = () => {
-  const [data, setData] = useState<User[]>([]);
-  const [pagination, setPagination] = useState({
-    page: 1,
-    limit: 3,
-    total: 0
-  });
+const UsersPage: React.FC = () => {
+  const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(false);
-
-  const [filters, setFilters] = useState<any>({});
+  
   const [openCreate, setOpenCreate] = useState(false);
   const [openEdit, setOpenEdit] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
   const userInfo = getUserInfo();
   const userRole = userInfo?.role || '';
-
   const canCreate = userRole === 'system_admin';
   const canEdit = userRole === 'system_admin';
   const canDelete = userRole === 'system_admin';
 
   const loadUsers = async () => {
     setLoading(true);
-
-    const response = await fetchUsers(
-      pagination.page,
-      pagination.limit,
-      filters
-    );
-
-    if (response?.data) {
-      setData(response.data);
-      setPagination(prev => ({
-        ...prev,
-        total: response.data.total
-      }));
+    try {
+      const response = await fetchUsers(1, 1000, {}); 
+      
+      const userList = response.data?.users || response.data || [];
+      setUsers(userList);
+    } catch (error) {
+      message.error('Lỗi tải danh sách người dùng');
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   };
 
-  useEffect(() => {
-    loadUsers();
-  }, [pagination.page, pagination.limit, filters]);
-
-  const filterFields: FilterField[] = [
-    { name: 'email', label: 'Email', type: 'text', placeholder: 'Search by email' },
-    {
-      name: 'role',
-      label: 'Role',
-      type: 'select',
-      options: [
-        { label: 'System Admin', value: 'system_admin' },
-        { label: 'Admin', value: 'admin' },
-        { label: 'Manager', value: 'manager' },
-        { label: 'User', value: 'user' }
-      ]
-    },
-    {
-      name: 'is_locked',
-      label: 'Account Status',
-      type: 'select',
-      options: [
-        { label: 'Active', value: 'false' },
-        { label: 'Locked', value: 'true' }
-      ]
-    }
-  ];
-
- 
-  const handleFilter = (values: FilterValues) => {
-    setFilters(values);
-    setPagination(prev => ({ ...prev, page: 1 })); // reset về trang 1
-  };
-
-  const handleReset = () => {
-    setFilters({});
-    setPagination(prev => ({ ...prev, page: 1 }));
-  };
-
-  const handleCreate = () => {
-    if (!canCreate) return;
-    setOpenCreate(true);
-  };
+  useEffect(() => { loadUsers(); }, []);
 
   const handleEdit = (user: User) => {
-    if (!canEdit) return;
     setSelectedUser(user);
     setOpenEdit(true);
   };
 
-  const handleToggleStatus = async (user: User, newStatus: boolean) => {
-    const previous = user.is_locked;
+  const handleToggleStatus = async (user: User, checked: boolean) => {
+    const previousState = users;
+    setUsers(prev => prev.map(u => u.id === user.id ? { ...u, is_locked: !checked } : u));
 
-    updateUserInState({ ...user, is_locked: !newStatus });
     try {
-        await updateStatus(user.id, !newStatus) 
-    } catch (err) {
-      updateUserInState({ ...user, is_locked: previous });
+      
+      await updateStatus(user.id, !checked); 
+      message.success(`Đã ${checked ? 'mở khóa' : 'khóa'} tài khoản ${user.email}`);
+    } catch (error) {
+      message.error('Lỗi cập nhật trạng thái');
+      setUsers(previousState);
     }
   };
-  
- const updateUserInState = (updatedUser: User) => {
-  setData(prev =>
-    prev.map(u => (u.id === updatedUser.id ? updatedUser : u))
-  );
-};
-
 
   const handleDelete = async (id: number) => {
-    if (!canDelete) return;
-
-    // TODO: gọi API xóa user
-    console.log("Delete user id:", id);
-
-    loadUsers(); // reload list sau khi xóa
+    message.warning("Chức năng xóa chưa được kích hoạt (Demo)");
+    // await deleteUser(id);
+    // loadUsers();
   };
 
-  return (
-    <div style={{ width: '100%' }}>
-      <div style={{ marginBottom: '16px', width: '100%' }}>
-        <Filter
-          fields={filterFields}
-          onFilter={handleFilter}
-          onReset={handleReset}
-          onCreate={canCreate ? handleCreate : undefined}
+  const columns: ColumnsType<User> = [
+    { 
+      title: 'ID', dataIndex: 'id', width: 60, align: 'center', sorter: (a, b) => a.id - b.id 
+    },
+    {
+      title: 'User Info',
+      key: 'info',
+      render: (_, record) => (
+        <Space>
+          <Avatar src={record.avatar_url} icon={<UserOutlined />} />
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <span style={{ fontWeight: 600 }}>{record.full_name}</span>
+            <span style={{ fontSize: 12, color: '#888' }}>{record.email}</span>
+          </div>
+        </Space>
+      )
+    },
+    { 
+      title: 'Mã NV', dataIndex: 'employee_code', width: 100 
+    },
+    { 
+      title: 'SĐT', dataIndex: 'phone', width: 120 
+    },
+    {
+      title: 'Vai trò',
+      dataIndex: 'role',
+      width: 120,
+      filters: [
+        { text: 'System Admin', value: 'system_admin' },
+        { text: 'Admin', value: 'admin' },
+        { text: 'Driver', value: 'driver' },
+        { text: 'Staff', value: 'staff' },
+      ],
+      onFilter: (value: any, record) => record.role === value,
+      render: (role: string) => {
+        let color = 'blue';
+        if (role === 'system_admin') color = 'geekblue';
+        if (role === 'admin') color = 'purple';
+        if (role === 'driver') color = 'green';
+        return <Tag color={color}>{role.toUpperCase()}</Tag>;
+      }
+    },
+    {
+      title: 'Trạng thái',
+      dataIndex: 'is_locked',
+      width: 100,
+      render: (isLocked: boolean, record) => (
+        <Switch
+          checked={!isLocked} 
+          checkedChildren="Active"
+          unCheckedChildren="Locked"
+          onChange={(checked) => handleToggleStatus(record, checked)}
+          disabled={!canEdit} 
         />
-      </div>
+      )
+    },
+    {
+      title: 'Hành động',
+      key: 'action',
+      width: 100,
+      render: (_, record) => (
+        <Space>
+          {canEdit && (
+            <Button 
+              icon={<EditOutlined />} 
+              size="small" 
+              onClick={() => handleEdit(record)} 
+            />
+          )}
+          {canDelete && (
+            <Popconfirm 
+              title="Xóa người dùng này?" 
+              onConfirm={() => handleDelete(record.id)}
+            >
+              <Button icon={<DeleteOutlined />} size="small" danger />
+            </Popconfirm>
+          )}
+        </Space>
+      ),
+    },
+  ];
 
-      <UsersTable
-        data={data}
+  return (
+    <>
+      <DataTable
+        title={<><TeamOutlined /> Quản Lý Người Dùng</>}
+        columns={columns}
+        dataSource={users}
         loading={loading}
-        onEdit={canEdit ? handleEdit : undefined}
-        onDelete={canDelete ? handleDelete : undefined}
-        onToggleStatus = {canEdit ? handleToggleStatus : undefined}
-        pagination={pagination}
-        onPaginationChange={(page, limit) =>
-          setPagination({ ...pagination, page, limit })
-        }
+        onReload={loadUsers}
+        
+        // Chỉ hiện nút Thêm mới nếu có quyền
+        onAdd={canCreate ? () => setOpenCreate(true) : undefined}
+        
+        // Cấu hình tìm kiếm Client-side
+        searchPlaceholder="Tìm tên, email, mã NV..."
+        searchFields={['full_name', 'email', 'employee_code', 'phone']}
       />
 
+      {/* MODAL CREATE */}
       <CreateUserDialog
         open={openCreate}
         onClose={() => setOpenCreate(false)}
-        onCreated={() => loadUsers()}
+        onCreated={() => {
+          setOpenCreate(false);
+          loadUsers();
+        }}
       />
 
-      <EditUserDialog
-        open={openEdit}
-        onClose={() => setOpenEdit(false)}
-        userData={selectedUser}
-        onUpdated={() => loadUsers()}
-      />
-    </div>
+      {/* MODAL EDIT */}
+      {selectedUser && (
+        <EditUserDialog
+          open={openEdit}
+          onClose={() => {
+            setOpenEdit(false);
+            setSelectedUser(null);
+          }}
+          userData={selectedUser}
+          onUpdated={() => {
+            setOpenEdit(false);
+            loadUsers();
+          }}
+        />
+      )}
+    </>
   );
 };
 
