@@ -29,7 +29,7 @@ export const API_ENDPOINTS = {
     DELETE_ASSIGNMENT: (id: number) =>
       `/api/transport/assignments/${id}`,        
 
-    SESSION: '/api/transport/my-session',         
+    SESSION: '/api/transport/my-sessions',         
 
     INCIDENT: '/api/transport/incidents',       
     INCIDENTS: '/api/transport/incidents',        

@@ -47,25 +47,23 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed }) => {
       icon: <DashboardOutlined />, 
       roles: [ROLES.SYSTEM_ADMIN, ROLES.ADMIN] 
     },
-
     { 
       path: '/users', 
       label: 'Quản lý Users', 
       icon: <UserOutlined />, 
       roles: [ROLES.SYSTEM_ADMIN] 
     },
-
     { 
       path: '/vehicles', 
       label: 'Quản lý Xe', 
       icon: <CarOutlined />, 
-      roles: [ROLES.SYSTEM_ADMIN, ROLES.ADMIN] 
+      roles: [ROLES.SYSTEM_ADMIN, ROLES.ADMIN, ROLES.USER] 
     },
     { 
       path: '/routes', 
       label: 'Tuyến đường', 
       icon: <HeatMapOutlined />, 
-      roles: [ROLES.SYSTEM_ADMIN, ROLES.ADMIN] 
+      roles: [ROLES.SYSTEM_ADMIN, ROLES.ADMIN, ROLES.USER] 
     },
     { 
       path: '/assignments', 
@@ -79,13 +77,12 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed }) => {
       icon: <RadarChartOutlined />, 
       roles: [ROLES.SYSTEM_ADMIN, ROLES.ADMIN] 
     },
-    { 
+    {
       path: '/incidents', 
       label: 'Sự cố', 
       icon: <BugOutlined />, 
       roles: [ROLES.SYSTEM_ADMIN, ROLES.ADMIN, ROLES.STAFF] 
     },
-    
     { 
       path: '/driver/schedule', 
       label: 'Lịch trình của tôi', 
@@ -98,13 +95,6 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed }) => {
       icon: <HistoryOutlined />, 
       roles: [ROLES.DRIVER] 
     },
-    { 
-      path: '/driver/report', 
-      label: 'Báo cáo thiết bị', 
-      icon: <HistoryOutlined />, 
-      roles: [ROLES.DRIVER] 
-    },
-
   ];
 
   const items: MenuItem[] = useMemo(() => {
