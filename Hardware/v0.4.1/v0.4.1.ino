@@ -35,7 +35,7 @@ WebServer server(80);
 LiquidCrystal_I2C lcd(0x27, 16, 2);
 
 // ================= PHẦN CỨNG =================
-const int servoPin = 13; const int vibrationPin = 2; const int ledPin = 15;
+const int servoPin = 2; const int vibrationPin = 2; const int ledPin = 15;
 const int ssPin = 5; const int irPin = 4;
 const int lcdSdaPin = 25; const int lcdSclPin = 27;
 
