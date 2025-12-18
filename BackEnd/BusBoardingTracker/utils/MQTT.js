@@ -68,7 +68,8 @@ const mqttController = () => {
 //   // Subscribe to topic 'esp8266/data_rfid'
 //   client.subscribe('esp8266/data_rfid');
 }
-const openDoor = () =>{
+const openDoor = async (req, res) =>{
+  const { assignment_id } = req.params;
   var options = {
     host: '76bf78e5731240cbb090e3284089c085.s1.eu.hivemq.cloud',
     port: 8883,
@@ -80,11 +81,12 @@ const openDoor = () =>{
 
   client.on('connect', function () {
     console.log('Opened door');
-    client.publish('esp8266/client', '{"message":"open"}');
+    client.publish(`${assignment_id}/control`, 'OPEN');
     client.end();
   });
 }
-const closeDoor = () =>{
+const closeDoor = async (req, res) =>{
+  const { assignment_id } = req.params;
   var options = {
     host: '76bf78e5731240cbb090e3284089c085.s1.eu.hivemq.cloud',
     port: 8883,
@@ -96,7 +98,7 @@ const closeDoor = () =>{
 
   client.on('connect', function () {
     console.log('Closed door');
-    client.publish('esp8266/client', '{"message":"clos"}');
+    client.publish(`${assignment_id}/control`, 'CLOSE');
     client.end();
   });
 }

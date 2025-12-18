@@ -10,7 +10,6 @@ const findActiveAssignment = async (iotDeviceId) => {
         LEFT JOIN assignments a 
             ON b.id = a.bus_id
             AND a.status = 'in_progress'
-            AND NOW() BETWEEN a.start_time AND a.end_time
         WHERE b.iot_device_id = $1
     `;
     const result = await pool.query(query, [iotDeviceId]);
@@ -37,7 +36,7 @@ exports.syncIotData = async (req, res) => {
         }
 
         const { bus_id, assignment_id } = busInfo;
-
+        console.log(busInfo);
         const insertQuery = `
             INSERT INTO passenger_logs (
                 bus_id,
