@@ -45,7 +45,7 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed }) => {
       path: '/', 
       label: 'Dashboard', 
       icon: <DashboardOutlined />, 
-      roles: [ROLES.SYSTEM_ADMIN, ROLES.ADMIN] 
+      roles: [ROLES.SYSTEM_ADMIN, ROLES.ADMIN, ROLES.USER, ROLES.DRIVER] 
     },
     { 
       path: '/users', 
@@ -64,6 +64,7 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed }) => {
       label: 'Tuyến đường', 
       icon: <HeatMapOutlined />, 
       roles: [ROLES.SYSTEM_ADMIN, ROLES.ADMIN, ROLES.USER] 
+
     },
     { 
       path: '/assignments', 
@@ -77,11 +78,11 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed }) => {
       icon: <RadarChartOutlined />, 
       roles: [ROLES.SYSTEM_ADMIN, ROLES.ADMIN] 
     },
-    {
+    { 
       path: '/incidents', 
       label: 'Sự cố', 
       icon: <BugOutlined />, 
-      roles: [ROLES.SYSTEM_ADMIN, ROLES.ADMIN, ROLES.STAFF] 
+      roles: [ROLES.SYSTEM_ADMIN, ROLES.ADMIN, ROLES.DRIVER] 
     },
     { 
       path: '/driver/schedule', 

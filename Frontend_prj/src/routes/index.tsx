@@ -14,6 +14,7 @@ import AdminDeviceManager from '../pages/DeviceManager.tsx'
 import DriverSchedule from '../pages/DriverSchedule.tsx'
 import DriverIncident from '../pages/DriverIncident.tsx'
 
+
 const router = createBrowserRouter([
   { 
     path: '/', 
@@ -123,7 +124,6 @@ const router = createBrowserRouter([
       </ProtectedRoute>
     )
   },
-
 
 ])
 

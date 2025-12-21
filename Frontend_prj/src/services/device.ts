@@ -9,7 +9,6 @@ const getAuthHeaders = () => {
   };
 };
 
-/* --- TYPES --- */
 export type DeviceType = 'gateway' | 'camera_ai' | 'counter_sensor' | 'gps_tracker';
 export type DeviceStatus = 'online' | 'offline' | 'error' | 'maintenance' | 'updating';
 
@@ -29,7 +28,8 @@ export interface DeviceData {
 
 // FC-04-03: Lấy danh sách thiết bị (Dashboard)
 export const getAllDevices = async () => {
-  const res = await fetch(`${API_BASE_URL}${API_ENDPOINTS.DEVICE.LIST}`, { // Sửa lại path nếu config khác
+  const res = await fetch(`${API_BASE_URL}${API_ENDPOINTS.DEVICE.LIST}`, { 
+
     headers: getAuthHeaders(),
   });
   return res.json();
