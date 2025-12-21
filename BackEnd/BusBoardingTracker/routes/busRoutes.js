@@ -135,7 +135,7 @@ router.post('/incidents',
 // Danh sách sự cố
 router.get('/incidents',
   authenticateToken,
-  authorizeRole(['admin', 'system_admin']),
+  authorizeRole(['admin', 'system_admin','driver']),
   busController.getAllIncidents
 );
 
