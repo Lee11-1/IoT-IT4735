@@ -1,5 +1,5 @@
-import { Layout, Input, Avatar, Badge, Space, Dropdown, List, Menu } from 'antd';
-import { BellOutlined, SearchOutlined, UserOutlined, LogoutOutlined, SettingOutlined, ProfileOutlined, MenuOutlined } from '@ant-design/icons';
+import { Layout, Avatar, Space, Dropdown, Menu } from 'antd';
+import { UserOutlined, LogoutOutlined} from '@ant-design/icons';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { logout } from '../services/auth';

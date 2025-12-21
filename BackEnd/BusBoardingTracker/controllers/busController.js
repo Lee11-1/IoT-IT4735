@@ -301,6 +301,7 @@ exports.getMySessions = async (req, res) => {
       `SELECT a.id AS assignment_id,
               a.start_time, a.end_time, a.status,
               b.license_plate,
+              b.iot_device_id,
               r.route_name, r.stops
        FROM assignments a
        JOIN buses b ON b.id = a.bus_id
@@ -341,15 +342,29 @@ exports.reportIncident = async (req, res) => {
   }
 };
 
-exports.getAllIncidents = async (_req, res) => {
+exports.getAllIncidents = async (req, res) => {
   try {
-    const result = await pool.query(
-      `SELECT i.*, u.full_name AS reporter
-       FROM incidents i
-       JOIN users u ON u.id = i.reported_by
-       ORDER BY i.created_at DESC`
-    );
-    res.json({ incidents: result.rows });
+    if(req.user.role === "driver"){
+      const result = await pool.query(
+          `SELECT i.*, u.full_name AS reporter
+          FROM incidents i
+          JOIN users u ON u.id = i.reported_by
+          WHERE u.id = $1
+          ORDER BY i.created_at DESC`,
+          [req.user.id]
+        );
+      res.json({ incidents: result.rows });
+    }
+    else{
+      const result = await pool.query(
+          `SELECT i.*, u.full_name AS reporter
+          FROM incidents i
+          JOIN users u ON u.id = i.reported_by
+          ORDER BY i.created_at DESC`
+        );
+      res.json({ incidents: result.rows });
+    }
+   
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

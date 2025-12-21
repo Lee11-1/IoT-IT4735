@@ -28,9 +28,7 @@ export const API_ENDPOINTS = {
       `/api/transport/assignments/${id}/status`, 
     DELETE_ASSIGNMENT: (id: number) =>
       `/api/transport/assignments/${id}`,        
-
     SESSION: '/api/transport/my-sessions',         
-
     INCIDENT: '/api/transport/incidents',       
     INCIDENTS: '/api/transport/incidents',        
     UPDATE_INCIDENT: (id: number) =>
@@ -47,4 +45,5 @@ export const API_ENDPOINTS = {
     OTA: `/api/devices/ota`,
     REPORT: `/api/devices/report-error`
   }
+
 } as const;
