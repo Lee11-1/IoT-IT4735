@@ -10,6 +10,10 @@ import AdminRouteManager from '../pages/Routes.tsx'
 import AdminAssignmentManager from '../pages/Assignments.tsx'
 import AdminIncidentManager from '../pages/Incident.tsx'
 import VehiclePassengers from '../pages/VehiclePassengers.tsx'
+import AdminDeviceManager from '../pages/DeviceManager.tsx'
+import DriverSchedule from '../pages/DriverSchedule.tsx'
+import DriverIncident from '../pages/DriverIncident.tsx'
+
 const router = createBrowserRouter([
   { 
     path: '/', 
@@ -89,6 +93,38 @@ const router = createBrowserRouter([
       </ProtectedRoute>
     )
   },
+  { 
+    path: '/sensors', 
+    element: (
+      <ProtectedRoute>
+        <MainLayout>
+          <AdminDeviceManager />
+        </MainLayout>
+      </ProtectedRoute>
+    )
+  },
+  {
+    path: 'driver/schedule',
+    element: (
+      <ProtectedRoute>
+        <MainLayout>
+          <DriverSchedule />
+        </MainLayout>
+      </ProtectedRoute>
+    )
+  },
+  {
+    path: 'driver/incident',
+    element: (
+      <ProtectedRoute>
+        <MainLayout>
+          <DriverIncident />
+        </MainLayout>
+      </ProtectedRoute>
+    )
+  },
+
+
 ])
 
 export default router

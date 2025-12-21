@@ -31,14 +31,24 @@ const AdminAssignmentManager: React.FC = () => {
         getAllAssignments(),
         getAllBuses(),
         getAllRoutes(),
-        fetchUsers(1, 1000)
+        fetchUsers(1, 1000) 
       ]);
+
       setAssignments(assRes.assignments || []);
       setBuses(busRes.buses || []);
       setRoutes(routeRes.routes || []);
-      const users = userRes.users || [];
-      setDrivers(users.filter((u:any) => u.role === 'driver'));
+
+      const allUsers = userRes.users || userRes.data || (Array.isArray(userRes) ? userRes : []);
+      
+      const driverList = allUsers.filter((u: any) => 
+        u.role && u.role.toLowerCase() === 'driver'
+      );
+
+
+      setDrivers(driverList);
+
     } catch (error) {
+      console.error("Lỗi fetch data:", error);
       message.error('Lỗi tải dữ liệu');
     } finally {
       setLoading(false);
@@ -65,11 +75,9 @@ const AdminAssignmentManager: React.FC = () => {
     };
 
     if (editingItem) {
-      // Update nếu đang sửa
       await updateAssignment(editingItem.id, payload);
       message.success('Cập nhật phân công thành công');
     } else {
-      // Tạo mới
       await assignDriver(payload);
       message.success('Phân công mới thành công');
     }

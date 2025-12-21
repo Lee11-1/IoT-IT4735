@@ -136,3 +136,56 @@ exports.getAllUser = async (req, res) => {
   }
 
 };
+
+exports.updateUserInfo = async (req, res) => {
+ const { employee_code, email, phone, password, full_name, role, id } = req.body;
+
+  try {
+    const checkQuery = `
+      SELECT 1 FROM users 
+      WHERE (email = $1 OR employee_code = $2)
+      AND id <> $3
+    `;
+    const check = await pool.query(checkQuery, [email, employee_code, id]);
+
+    if (check.rows.length > 0) {
+      return res.status(400).json({ message: 'Email hoặc Mã nhân viên đã tồn tại' });
+    }
+
+    let query = `
+      UPDATE users
+      SET employee_code = $1,
+          email = $2,
+          phone = $3,
+          full_name = $4,
+          role = $5
+    `;
+    const values = [employee_code, email, phone, full_name, role];
+
+    if (password) {
+      const salt = await bcrypt.genSalt(10);
+      const hashedPassword = await bcrypt.hash(password, salt);
+      query += `, password = $6 WHERE id = $7 RETURNING id, email, role, full_name`;
+      values.push(hashedPassword, id);
+    } else {
+      query += ` WHERE id = $6 RETURNING id, email, role, full_name`;
+      values.push(id);
+    }
+
+    const result = await pool.query(query, values);
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ message: 'Không tìm thấy user' });
+    }
+
+    res.json({
+      message: 'Cập nhật tài khoản thành công',
+      user: result.rows[0]
+    });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: err.message });
+  }
+
+}
