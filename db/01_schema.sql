@@ -64,16 +64,21 @@ CREATE TABLE IF NOT EXISTS incidents (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Bảng ghi nhận lịch sử hành khách (FC-03-01, 02, 04)
+-- 7. [SỬA LỚN] Bảng ghi nhận lịch sử Quẹt thẻ (Passenger Logs)
+-- Dữ liệu từ ESP32 gửi lên: { card_uid, event, gps, timestamp }
 CREATE TABLE IF NOT EXISTS passenger_logs (
     id SERIAL PRIMARY KEY,
-    bus_id INTEGER REFERENCES buses(id),       -- Xe nào
-    assignment_id INTEGER REFERENCES assignments(id), -- Thuộc chuyến nào (có thể NULL nếu xe chạy về gara)
-    event_type VARCHAR(20) NOT NULL,           -- 'boarding' (lên), 'alighting' (xuống), 'correction' (điều chỉnh)
-    count INTEGER DEFAULT 1,                   -- Số lượng người (thường là 1, hoặc nhiều nếu sync batch)
-    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP, -- Thời điểm IoT ghi nhận
-    gps_location JSONB,                        -- Tọa độ lúc lên/xuống {lat, long}
-    is_synced BOOLEAN DEFAULT TRUE,            -- Đánh dấu dữ liệu từ offline sync lên
+    bus_id INTEGER REFERENCES buses(id),
+    assignment_id INTEGER REFERENCES assignments(id), -- Có thể NULL nếu xe chưa được phân công
+    
+    card_uid VARCHAR(50) NOT NULL,        -- Lưu mã thẻ trực tiếp để tra cứu nhanh
+    
+    event_type VARCHAR(20) NOT NULL,      -- 'check_in' (Lên), 'check_out' (Xuống)
+    
+    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    gps_location JSONB,                   -- {lat, long} tại điểm quẹt
+    
+    is_synced BOOLEAN DEFAULT TRUE,       -- Đánh dấu dữ liệu sync từ thẻ nhớ SD (nếu mất mạng)
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -116,3 +121,13 @@ CREATE TABLE IF NOT EXISTS firmware_logs (
 -- Index cho việc tìm kiếm thiết bị nhanh
 CREATE INDEX IF NOT EXISTS idx_devices_hardware ON devices(hardware_id);
 CREATE INDEX IF NOT EXISTS idx_devices_bus ON devices(bus_id);
+-- 3. [MỚI] Tạo bảng Quản lý thẻ RFID
+-- Bảng này map mã thẻ cứng (UID) với ID người dùng trong DB
+CREATE TABLE rfid_cards (
+    id SERIAL PRIMARY KEY,
+    card_uid VARCHAR(50) UNIQUE NOT NULL, -- Mã UID đọc từ ESP32 (VD: "A3 B2 11 FF")
+    user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+    status VARCHAR(20) DEFAULT 'active',  -- active, lost, blocked
+    issued_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_rfid_card_uid ON rfid_cards(card_uid);
