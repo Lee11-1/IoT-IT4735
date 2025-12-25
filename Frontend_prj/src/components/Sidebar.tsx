@@ -32,7 +32,7 @@ const ROLES = {
   STAFF: 'staff',
   DRIVER: 'driver',
   INSPECTOR: 'inspector',
-  USER: 'user'
+  USER: 'passenger'
 };
 
 const Sidebar: React.FC<SidebarProps> = ({ collapsed }) => {

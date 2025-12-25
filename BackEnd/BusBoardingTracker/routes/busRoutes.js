@@ -15,7 +15,7 @@ router.post('/buses',
 // Lấy danh sách xe
 router.get('/buses',
   authenticateToken,
-  authorizeRole(['admin', 'system_admin', 'user']),
+  authorizeRole(['admin', 'system_admin', 'passenger']),
   busController.getAllBuses
 );
 
@@ -52,7 +52,7 @@ router.post('/routes',
 // Lấy danh sách tuyến
 router.get('/routes',
   authenticateToken,
-  authorizeRole(['admin', 'system_admin', 'driver', 'user']),
+  authorizeRole(['admin', 'system_admin', 'driver', 'passenger']),
   busController.getAllRoutes
 );
 

@@ -22,7 +22,7 @@ router.get('/count/:assignment_id',
 // FC-03-04: Xem lịch sử (Admin/Inspector)
 router.get('/history', 
     authenticateToken,
-    authorizeRole(['admin', 'system_admin', 'inspector']),
+    authorizeRole(['admin', 'system_admin', 'inspector', 'passenger']),
     passengerController.getPassengerHistory
 );
 

@@ -121,8 +121,7 @@ const mqttController = () => {
   client.on('offline', function () {
     console.log('📴 MQTT Client offline');
   });  
-  }); 
-}
+  } ;
 
 const openDoor = async (req, res) =>{
   const { assignment_id } = req.params;
