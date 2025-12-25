@@ -88,6 +88,8 @@ exports.getCurrentPassengerCount = async (req, res) => {
     try {
         const query = `
             SELECT 
+                COUNT(*) FILTER (WHERE event_type = 'check_in')  AS total_check_in,
+                COUNT(*) FILTER (WHERE event_type = 'check_out') AS total_check_out,
                 COALESCE(
                     COUNT(*) FILTER (WHERE event_type = 'check_in') -
                     COUNT(*) FILTER (WHERE event_type = 'check_out'),
@@ -95,13 +97,21 @@ exports.getCurrentPassengerCount = async (req, res) => {
                 ) AS current_passengers
             FROM passenger_logs
             WHERE assignment_id = $1
+            AND timestamp >= CURRENT_DATE
+            AND timestamp < CURRENT_DATE + INTERVAL '1 day'
         `;
 
         const result = await pool.query(query, [assignment_id]);
 
+        const row = result.rows[0];
+
         res.json({
             assignment_id: Number(assignment_id),
-            current_passengers: Number(result.rows[0].current_passengers)
+            current_passengers: Number(row.current_passengers),
+            detail: {
+                total_check_in: Number(row.total_check_in),
+                total_check_out: Number(row.total_check_out)
+            }
         });
 
     } catch (err) {
@@ -136,13 +146,13 @@ exports.getPassengerHistory = async (req, res) => {
             params.push(assignment_id);
         }
 
-        if (start_date) {
-            query += ` AND pl.timestamp >= $${idx++}`;
+       if (start_date) {
+            query += ` AND pl.timestamp >= $${idx++}::date`;
             params.push(start_date);
         }
 
         if (end_date) {
-            query += ` AND pl.timestamp <= $${idx++}`;
+            query += ` AND pl.timestamp < ($${idx++}::date + INTERVAL '1 day')`;
             params.push(end_date);
         }
 

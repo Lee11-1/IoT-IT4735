@@ -26,4 +26,14 @@ router.post('/lock-user',
     userController.toggleAccountLock
 );
 
+router.get('/',
+    authenticateToken, 
+    authorizeRole(['system_admin']), 
+    userController.getAllUser
+);
+router.post('/update', 
+    authenticateToken, 
+    authorizeRole(['admin', 'system_admin']), 
+    userController.updateUserInfo
+);
 module.exports = router;

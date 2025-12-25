@@ -1,5 +1,0 @@
-SELECT 
-    (COUNT(CASE WHEN event_type = 'check_in' THEN 1 END) - 
-     COUNT(CASE WHEN event_type = 'check_out' THEN 1 END)) AS current_passengers
-FROM passenger_logs
-WHERE assignment_id = 101; -- ID chuyến xe hiện tại
