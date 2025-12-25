@@ -7,8 +7,8 @@ const { authenticateToken, authorizeRole } = require('../middleware/auth');
 // FC-03-01, 02, 06: IoT gửi dữ liệu (không cần Auth user, thường dùng API Key riêng, nhưng ở đây tạm dùng Token System Admin hoặc open)
 // Để đơn giản cho demo, tôi dùng xác thực Token như bình thường. Thực tế IoT sẽ dùng cơ chế khác.
 router.post('/sync', 
-    authenticateToken,
-    authorizeRole(['system_admin', 'admin']), // Giả lập thiết bị có token admin
+    // authenticateToken,
+    // authorizeRole(['system_admin', 'admin']), // Giả lập thiết bị có token admin
     passengerController.syncIotData
 );
 

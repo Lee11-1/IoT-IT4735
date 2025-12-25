@@ -110,7 +110,14 @@ exports.getAllRoutes = async (_req, res) => {
     const result = await pool.query(
       `SELECT * FROM routes ORDER BY created_at DESC`
     );
-    res.json({ routes: result.rows });
+    const routes = result.rows.map(route => ({
+      ...route,
+      stops: Array.isArray(route.stops)
+        ? route.stops.map(stop => stop.name)
+        : []
+    }));
+
+    res.json({ routes });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

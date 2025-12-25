@@ -5,7 +5,7 @@ const userRoutes = require('./routes/userRoutes');
 const busRoutes = require('./routes/busRoutes');
 const passengerRoutes = require('./routes/passengerRoutes');
 const deviceRoutes = require('./routes/deviceRoutes');
-
+const {mqttController, openDoor, closeDoor,approvedDevice} = require('./utils/MQTT')
 require('dotenv').config();
 
 const app = express();
@@ -14,6 +14,12 @@ const PORT = process.env.PORT || 3000;
 // Middleware
 app.use(cors()); // Cho phép gọi API từ bên ngoài (Frontend)
 app.use(bodyParser.json());
+
+//MQTT
+mqttController();
+app.use('/mqtt/door/close/:assignment_id', closeDoor);
+app.use('/mqtt/door/open/:assignment_id', openDoor);
+app.use('/mqtt/device/approve/:iot_device_id', approvedDevice);
 
 // Routes
 app.use('/api/users', userRoutes);

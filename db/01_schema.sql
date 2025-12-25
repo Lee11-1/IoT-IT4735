@@ -1,5 +1,5 @@
 -- Tạo Enum để quản lý Role (Phân quyền FC-01-03)
-CREATE TYPE user_role AS ENUM ('system_admin', 'admin', 'staff', 'driver', 'inspector', 'user');
+CREATE TYPE user_role AS ENUM ('system_admin', 'admin', 'staff', 'driver', 'inspector', 'passenger');
 
 -- Tạo bảng Users
 CREATE TABLE users (
@@ -7,10 +7,11 @@ CREATE TABLE users (
     employee_code VARCHAR(50) UNIQUE,
     email VARCHAR(100) UNIQUE,
     phone VARCHAR(20) UNIQUE,
-    password VARCHAR(255) NOT NULL,
+    password VARCHAR(255) DEFAULT NULL,
     full_name VARCHAR(100),
     avatar_url TEXT,
-    role user_role DEFAULT 'user',
+    role user_role DEFAULT 'passenger',
+    wallet_balance INTEGER DEFAULT 0,
     is_locked BOOLEAN DEFAULT FALSE, -- Phục vụ FC-01-05
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -36,6 +37,7 @@ CREATE TABLE IF NOT EXISTS routes (
     start_point VARCHAR(255),                  -- Điểm đầu
     end_point VARCHAR(255),                    -- Điểm cuối
     estimated_duration INTEGER,                -- Thời gian dự kiến (phút)
+    ticket_price INTEGER,
     stops JSONB,                               -- Danh sách điểm dừng (lưu dạng JSON)
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -64,16 +66,21 @@ CREATE TABLE IF NOT EXISTS incidents (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Bảng ghi nhận lịch sử hành khách (FC-03-01, 02, 04)
+-- 7. [SỬA LỚN] Bảng ghi nhận lịch sử Quẹt thẻ (Passenger Logs)
+-- Dữ liệu từ ESP32 gửi lên: { card_uid, event, gps, timestamp }
 CREATE TABLE IF NOT EXISTS passenger_logs (
     id SERIAL PRIMARY KEY,
-    bus_id INTEGER REFERENCES buses(id),       -- Xe nào
-    assignment_id INTEGER REFERENCES assignments(id), -- Thuộc chuyến nào (có thể NULL nếu xe chạy về gara)
-    event_type VARCHAR(20) NOT NULL,           -- 'boarding' (lên), 'alighting' (xuống), 'correction' (điều chỉnh)
-    count INTEGER DEFAULT 1,                   -- Số lượng người (thường là 1, hoặc nhiều nếu sync batch)
-    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP, -- Thời điểm IoT ghi nhận
-    gps_location JSONB,                        -- Tọa độ lúc lên/xuống {lat, long}
-    is_synced BOOLEAN DEFAULT TRUE,            -- Đánh dấu dữ liệu từ offline sync lên
+    bus_id INTEGER REFERENCES buses(id),
+    assignment_id INTEGER REFERENCES assignments(id), -- Có thể NULL nếu xe chưa được phân công
+    
+    card_uid VARCHAR(50) NOT NULL,        -- Lưu mã thẻ trực tiếp để tra cứu nhanh
+    
+    event_type VARCHAR(20) NOT NULL,      -- 'check_in' (Lên), 'check_out' (Xuống)
+    
+    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    gps_location JSONB,                   -- {lat, long} tại điểm quẹt
+    
+    is_synced BOOLEAN DEFAULT TRUE,       -- Đánh dấu dữ liệu sync từ thẻ nhớ SD (nếu mất mạng)
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -87,7 +94,7 @@ CREATE TYPE device_status AS ENUM ('online', 'offline', 'error', 'maintenance', 
 
 -- 2. Tạo Enum loại thiết bị
 DROP TYPE IF EXISTS device_type CASCADE;
-CREATE TYPE device_type AS ENUM ('gateway', 'camera_ai', 'counter_sensor', 'gps_tracker');
+CREATE TYPE device_type AS ENUM ('gateway', 'camera_ai', 'counter_sensor', 'gps_tracker', 'rfid_reader');
 
 -- 3. Tạo bảng Devices (FC-04-01)
 CREATE TABLE IF NOT EXISTS devices (
@@ -116,3 +123,13 @@ CREATE TABLE IF NOT EXISTS firmware_logs (
 -- Index cho việc tìm kiếm thiết bị nhanh
 CREATE INDEX IF NOT EXISTS idx_devices_hardware ON devices(hardware_id);
 CREATE INDEX IF NOT EXISTS idx_devices_bus ON devices(bus_id);
+-- 3. [MỚI] Tạo bảng Quản lý thẻ RFID
+-- Bảng này map mã thẻ cứng (UID) với ID người dùng trong DB
+CREATE TABLE rfid_cards (
+    id SERIAL PRIMARY KEY,
+    card_uid VARCHAR(50) UNIQUE NOT NULL, -- Mã UID đọc từ ESP32 (VD: "A3 B2 11 FF")
+    user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+    status VARCHAR(20) DEFAULT 'active',  -- active, lost, blocked
+    issued_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_rfid_card_uid ON rfid_cards(card_uid);

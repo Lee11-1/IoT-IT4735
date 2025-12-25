@@ -10,7 +10,7 @@ cấu hình cụ thể trong code như sau:
   -------------------------------------------------------------------------
   Linh kiện          Chân linh kiện     Chân ESP32 (GPIO)       Ghi chú
   ------------------ ------------------ ----------------------- -----------
-  **Servo Motor**    Signal (Cam/Vàng)  GPIO 13                 Điều khiển
+  **Servo Motor**    Signal (Cam/Vàng)  GPIO 2                 Điều khiển
                                                                 góc mở cửa
 
                      VCC                5V (Vin)                Nguồn riêng

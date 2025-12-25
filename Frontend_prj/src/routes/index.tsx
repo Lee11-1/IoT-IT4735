@@ -65,7 +65,7 @@ const router = createBrowserRouter([
     )
   },
   { 
-    path: '/vehicles/:id/passenger', 
+    path: '/vehicles/:id/:iot_device_id/passenger', 
     element: (
       <ProtectedRoute>
         <MainLayout>
