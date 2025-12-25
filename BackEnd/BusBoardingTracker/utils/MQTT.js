@@ -23,7 +23,11 @@ const mqttController = () => {
     port: 8883,
     protocol: 'mqtts',
     username: 'carController',
-    password: 'Khaito4224!'
+    password: 'Khaito4224!',
+    reconnectPeriod: 5000, // Reconnect sau 5 giây
+    keepalive: 30,
+    connectTimeout: 10000, // Timeout 10 giây
+    rejectUnauthorized: true
   }
 
   // Initialize the MQTT client
@@ -95,6 +99,28 @@ const mqttController = () => {
 
   client.on('error', function (error) {
     console.log('MQTT Error:', error);
+    if (error.code === 'ECONNRESET') {
+      console.error('❌ Kết nối bị reset - Hệ thống sẽ tự động kết nối lại...');
+    } else if (error.code === 'ECONNREFUSED') {
+      console.error('❌ Broker từ chối kết nối - Kiểm tra username/password');
+    } else if (error.code === 'ETIMEDOUT') {
+      console.error('❌ Timeout kết nối - Kiểm tra mạng hoặc broker');
+    } else {
+      console.error('❌ Lỗi MQTT khác:', error.message);
+    }
+  });
+
+  client.on('disconnect', function () {
+    console.log('⚠️  Đã ngắt kết nối MQTT');
+  });
+
+  client.on('reconnect', function () {
+    console.log('🔄 Đang cố gắng kết nối lại...');
+  });
+
+  client.on('offline', function () {
+    console.log('📴 MQTT Client offline');
+  });  
   }); 
 }
 

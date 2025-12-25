@@ -129,7 +129,7 @@ void loop() {
 
   // Gửi lên MQTT
   // Topic: esp8266/rfid
-  publishMessage("esp8266/rfid/in", uidString, false);
+  publishMessage("esp8266/rfid/out", uidString, false);
 
   // --- QUAN TRỌNG ---
   // Ngưng đọc thẻ hiện tại để tránh gửi liên tục 1 mã thẻ hàng trăm lần
