@@ -89,7 +89,6 @@ const AdminBusManager: React.FC = () => {
     }
   };
 
-    // passenger page will fetch details itself; no modal fetch here
 
   // Cấu hình Cột
   const columns: ColumnsType<BusResponse> = [
@@ -145,7 +144,6 @@ const AdminBusManager: React.FC = () => {
 
   return (
     <>
-      {/* SỬ DỤNG DATATABLE CHUNG */}
       <DataTable
         title={<><CarOutlined /> Quản Lý Đội Xe</>}
         columns={columns}
@@ -155,7 +153,7 @@ const AdminBusManager: React.FC = () => {
         onAdd={canManage ? () => handleOpenModal() : undefined}
         onRow={(record: BusResponse) => ({
           onClick: () => {
-            navigate(`/vehicles/${record.id}/passenger`);
+            navigate(`/vehicles/${record.id}/${record.iot_device_id}/passenger`);
           }
         })}
         searchPlaceholder="Tìm biển số, mã IoT..."

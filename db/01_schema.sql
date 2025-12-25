@@ -1,5 +1,5 @@
 -- Tạo Enum để quản lý Role (Phân quyền FC-01-03)
-CREATE TYPE user_role AS ENUM ('system_admin', 'admin', 'staff', 'driver', 'inspector', 'user');
+CREATE TYPE user_role AS ENUM ('system_admin', 'admin', 'staff', 'driver', 'inspector', 'passenger');
 
 -- Tạo bảng Users
 CREATE TABLE users (
@@ -7,10 +7,11 @@ CREATE TABLE users (
     employee_code VARCHAR(50) UNIQUE,
     email VARCHAR(100) UNIQUE,
     phone VARCHAR(20) UNIQUE,
-    password VARCHAR(255) NOT NULL,
+    password VARCHAR(255) DEFAULT NULL,
     full_name VARCHAR(100),
     avatar_url TEXT,
-    role user_role DEFAULT 'user',
+    role user_role DEFAULT 'passenger',
+    wallet_balance INTEGER DEFAULT 0,
     is_locked BOOLEAN DEFAULT FALSE, -- Phục vụ FC-01-05
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -36,6 +37,7 @@ CREATE TABLE IF NOT EXISTS routes (
     start_point VARCHAR(255),                  -- Điểm đầu
     end_point VARCHAR(255),                    -- Điểm cuối
     estimated_duration INTEGER,                -- Thời gian dự kiến (phút)
+    ticket_price INTEGER,
     stops JSONB,                               -- Danh sách điểm dừng (lưu dạng JSON)
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -92,7 +94,7 @@ CREATE TYPE device_status AS ENUM ('online', 'offline', 'error', 'maintenance', 
 
 -- 2. Tạo Enum loại thiết bị
 DROP TYPE IF EXISTS device_type CASCADE;
-CREATE TYPE device_type AS ENUM ('gateway', 'camera_ai', 'counter_sensor', 'gps_tracker');
+CREATE TYPE device_type AS ENUM ('gateway', 'camera_ai', 'counter_sensor', 'gps_tracker', 'rfid_reader');
 
 -- 3. Tạo bảng Devices (FC-04-01)
 CREATE TABLE IF NOT EXISTS devices (

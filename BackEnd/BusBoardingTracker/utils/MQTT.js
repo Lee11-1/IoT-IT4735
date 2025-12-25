@@ -58,35 +58,32 @@ const mqttController = () => {
         return;
     }
         const card_uid = message.toString().trim();
-        const iot_device_id = topic.split('/')[0]; // Lấy iot_device_id từ topic
-        const determineEventType = topic.split('/')[2]; // in hoặc out
+        const iot_device_id = topic.split('/')[0];
+        const determineEventType = topic.split('/')[2];
         console.log(`[MQTT] Xe ${iot_device_id} nhận thẻ: ${card_uid}`);
 
         try {
-            // 1. Tìm thông tin xe và ca trực [cite: 7, 8]
             const busInfo = await findActiveAssignment(iot_device_id);
             if (!busInfo) {
                 console.error(`Cảnh báo: Không tìm thấy xe hoặc thiết bị ${iot_device_id} chưa kích hoạt.`);
                 return;
             }
-
             const { bus_id, assignment_id } = busInfo;
 
-            // 2. Tự động xác định Check-in hay Check-out 
             const event_type = (determineEventType === 'in') ? "check-in" : "check-out";
 
-            // 3. Lưu vào bảng passenger_logs 
             const insertQuery = `
                 INSERT INTO passenger_logs (
                     bus_id, assignment_id, card_uid, event_type, is_synced
                 ) VALUES ($1, $2, $3, $4, $5)
             `;
+
             await pool.query(insertQuery, [
                 bus_id, 
                 assignment_id || null, 
                 card_uid, 
                 event_type, 
-                false // is_synced = false vì đây là dữ liệu realtime
+                false
             ]);
 
             console.log(`-> Đã lưu thành công: ${card_uid} | ${event_type} | Bus: ${bus_id}`);
@@ -98,9 +95,7 @@ const mqttController = () => {
 
   client.on('error', function (error) {
     console.log('MQTT Error:', error);
-  });
-
-  
+  }); 
 }
 
 const openDoor = async (req, res) =>{
