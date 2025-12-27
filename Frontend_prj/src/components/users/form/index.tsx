@@ -103,7 +103,7 @@ const UserForm: React.FC<UserFormProps> = ({
             { label: 'System Admin', value: 'system_admin' },
             { label: 'Manager', value: 'admin' },
             { label: 'Driver', value: 'driver' },
-            { label: 'User', value: 'user' },
+            { label: 'User', value: 'passenger' },
           ]}
         />
       </Form.Item>

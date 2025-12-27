@@ -22,14 +22,14 @@ router.get('/count/:assignment_id',
 // FC-03-04: Xem lịch sử (Admin/Inspector)
 router.get('/history', 
     authenticateToken,
-    authorizeRole(['admin', 'system_admin', 'inspector', 'passenger']),
+    authorizeRole(['admin', 'system_admin', 'driver', 'passenger']),
     passengerController.getPassengerHistory
 );
 
 // FC-03-05: Điều chỉnh số liệu (Khi thực tế khác với máy đếm)
 router.post('/correct', 
     authenticateToken,
-    authorizeRole(['admin', 'inspector']),
+    authorizeRole(['admin', 'driver']),
     passengerController.correctData
 );
 

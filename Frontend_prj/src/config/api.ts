@@ -44,6 +44,10 @@ export const API_ENDPOINTS = {
     RESTART: (id: number) => `/api/devices/${id}/restart`,
     OTA: `/api/devices/ota`,
     REPORT: `/api/devices/report-error`
+  },
+  DOOR:{
+    OPEN: '/mqtt/door/open',
+    CLOSE: '/mqtt/door/close'
   }
 
 } as const;

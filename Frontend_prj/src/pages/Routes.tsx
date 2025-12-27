@@ -22,7 +22,7 @@ const AdminRouteManager: React.FC = () => {
   const userInfo = getUserInfo();
   const userRole = userInfo?.role || '';
 
-  const canManage = userRole !== 'user'; 
+  const canManage = userRole !== 'passenger'; 
 
   const fetchRoutes = async () => {
     setLoading(true);

@@ -15,7 +15,7 @@ router.post('/buses',
 // Lấy danh sách xe
 router.get('/buses',
   authenticateToken,
-  authorizeRole(['admin', 'system_admin', 'passenger']),
+  authorizeRole(['admin', 'system_admin', 'passenger', 'driver']),
   busController.getAllBuses
 );
 

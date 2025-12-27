@@ -57,8 +57,7 @@ const Home: React.FC = () => {
         // Gọi API lấy lịch sử
         // API trả về mảng logs: [{ event_type: 'boarding', timestamp: '...', count: 1 }, ...]
         const res = await getPassengerHistory(selectedBusId, startDateStr, endDateStr);
-        const logs = res.data || res.logs || []; // Tùy cấu trúc trả về của Backend
-
+        const logs = res || res.data || res.logs || []; // Tùy cấu trúc trả về của Backend
         processDataForChart(logs, dateRange[0], dateRange[1]);
 
       } catch (error) {
@@ -90,10 +89,10 @@ const Home: React.FC = () => {
     logs.forEach((log: any) => {
       const dateKey = dayjs(log.timestamp).format('DD/MM');
       if (dataMap[dateKey]) {
-        if (log.event_type === 'boarding') {
+        if (log.event_type === 'check-out') {
           dataMap[dateKey].boarding += (log.count || 1);
           totalIn += (log.count || 1);
-        } else if (log.event_type === 'alighting') {
+        } else if (log.event_type === 'check-in') {
           dataMap[dateKey].alighting += (log.count || 1);
           totalOut += (log.count || 1);
         }
