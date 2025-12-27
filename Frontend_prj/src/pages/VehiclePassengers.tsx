@@ -3,11 +3,11 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Card, Button, message, DatePicker, Space } from 'antd';
 import { ArrowLeftOutlined,LoginOutlined, LogoutOutlined, CarOutlined } from '@ant-design/icons';
 import { getPassengerCount, getPassengerHistory } from '../services/passengers';
-import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 import DataTable from '../components/DataTable';
 import { Tag } from "antd";
-import { connectMQTT } from '../services/mqtt';
+import { connectMQTT, openDoor, closeDoor } from '../services/mqtt';
+import { getUserInfo } from '../services/auth';
 
 interface PassengerHistory {
   id: number;
@@ -30,7 +30,8 @@ const VehiclePassengers: React.FC = () => {
     const [startDate, setStartDate] = useState<string>(() =>dayjs().format('YYYY-MM-DD'));
     const [endDate, setEndDate] = useState<string>(() =>dayjs().format('YYYY-MM-DD'));
     const [historyLoading, setHistoryLoading] = useState(false);
-    
+    const [openHover, setOpenHover] = React.useState(false);
+    const [closeHover, setCloseHover] = React.useState(false);
     const columnsHistory = [
       {
         title: "STT",
@@ -53,7 +54,7 @@ const VehiclePassengers: React.FC = () => {
         dataIndex: "event_type",
         key: "event_type",
         render: (value: string) =>
-          value === "check_in" ? (
+          value === "check-in" ? (
             <Tag color="green" icon={<LoginOutlined />}>
               Lên xe
             </Tag>
@@ -88,6 +89,11 @@ const VehiclePassengers: React.FC = () => {
         textAlign: 'left',
         fontWeight: 600,
     };
+
+    const userInfo = getUserInfo();
+    const userRole = userInfo?.role || '';
+  
+    const canManage = userRole !== 'passenger'; 
 
 
  useEffect(() => {
@@ -153,28 +159,50 @@ const VehiclePassengers: React.FC = () => {
     }
   };
   
-const fetchHistory = async () => {
-  if (!vehicleId) return;
+  const fetchHistory = async () => {
+    if (!vehicleId) return;
 
-  if (dayjs(endDate).isBefore(startDate)) {
-    message.warning('Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu');
-    return;
+    if (dayjs(endDate).isBefore(startDate)) {
+      message.warning('Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu');
+      return;
+    }
+
+    try {
+      setHistoryLoading(true);
+      const res = await getPassengerHistory(
+        vehicleId,
+        startDate,
+        endDate
+      );
+      setHistory(res);
+    } catch (err) {
+      message.error('Không thể tải lịch sử hành khách');
+    } finally {
+      setHistoryLoading(false);
+    }
+  };
+
+  const handleOpenDoor = async () =>{
+    if(!vehicleId) {
+      return
+    }
+    try {
+      await openDoor(vehicleId)
+    } catch (error) {
+      console.log(error)
+    }
   }
 
-  try {
-    setHistoryLoading(true);
-    const res = await getPassengerHistory(
-      vehicleId,
-      startDate,
-      endDate
-    );
-    setHistory(res);
-  } catch (err) {
-    message.error('Không thể tải lịch sử hành khách');
-  } finally {
-    setHistoryLoading(false);
+  const handleCloseDoor = async () => {
+    if(!vehicleId) {
+      return
+    }
+    try {
+      await closeDoor(vehicleId)
+    } catch (error) {
+      console.log(error)
+    }
   }
-};
 
 
   return (
@@ -194,6 +222,48 @@ const fetchHistory = async () => {
             <tr >
             <td style={labelStyle} width={200}>Số hành khách hiện tại:</td>
             <td style={valueStyle}>{current}</td>
+           { canManage && (
+            <td colSpan={2} style={{ textAlign: 'right' }}>
+              <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                
+                <button
+                  style={{
+                    marginRight: 10,
+                    padding: '6px 12px',
+                    backgroundColor: openHover ? '#43a047' : '#4CAF50',
+                    color: '#fff',
+                    border: 'none',
+                    borderRadius: 4,
+                    cursor: 'pointer',
+                    transition: 'background-color 0.2s',
+                  }}
+                  onMouseEnter={() => setOpenHover(true)}
+                  onMouseLeave={() => setOpenHover(false)}
+                  onClick={() => handleOpenDoor()}
+                >
+                  Open door
+                </button>
+
+                <button
+                  style={{
+                    padding: '6px 12px',
+                    backgroundColor: closeHover ? '#e53935' : '#F44336',
+                    color: '#fff',
+                    border: 'none',
+                    borderRadius: 4,
+                    cursor: 'pointer',
+                    transition: 'background-color 0.2s',
+                  }}
+                  onMouseEnter={() => setCloseHover(true)}
+                  onMouseLeave={() => setCloseHover(false)}
+                  onClick={() => handleCloseDoor()}
+                >
+                  Close door
+                </button>
+              </div>
+            </td>
+           ) }
+           
             </tr>
             <tr height={20}>
             <td style={labelStyle}>Số hành khách đã lên xe:</td>
