@@ -100,26 +100,26 @@ const mqttController = () => {
   client.on('error', function (error) {
     console.log('MQTT Error:', error);
     if (error.code === 'ECONNRESET') {
-      console.error('❌ Kết nối bị reset - Hệ thống sẽ tự động kết nối lại...');
+      console.error('Kết nối bị reset - Hệ thống sẽ tự động kết nối lại...');
     } else if (error.code === 'ECONNREFUSED') {
-      console.error('❌ Broker từ chối kết nối - Kiểm tra username/password');
+      console.error('Broker từ chối kết nối - Kiểm tra username/password');
     } else if (error.code === 'ETIMEDOUT') {
-      console.error('❌ Timeout kết nối - Kiểm tra mạng hoặc broker');
+      console.error(' Timeout kết nối - Kiểm tra mạng hoặc broker');
     } else {
-      console.error('❌ Lỗi MQTT khác:', error.message);
+      console.error(' Lỗi MQTT khác:', error.message);
     }
   });
 
   client.on('disconnect', function () {
-    console.log('⚠️  Đã ngắt kết nối MQTT');
+    console.log(' Đã ngắt kết nối MQTT');
   });
 
   client.on('reconnect', function () {
-    console.log('🔄 Đang cố gắng kết nối lại...');
+    console.log('Đang cố gắng kết nối lại...');
   });
 
   client.on('offline', function () {
-    console.log('📴 MQTT Client offline');
+    console.log('MQTT Client offline');
   });  
   } ;
 

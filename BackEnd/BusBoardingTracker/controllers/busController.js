@@ -89,7 +89,6 @@ exports.deleteBus = async (req, res) => {
 exports.createRoute = async (req, res) => {
   const { route_name, start_point, end_point, estimated_duration, stops } = req.body;
   try {
-    // SỬA: Thêm "|| []" để nếu stops bị null/undefined thì mặc định là mảng rỗng, không bị lỗi server
     const stopsJson = JSON.stringify(stops || []);
 
     const result = await pool.query(
@@ -140,7 +139,6 @@ exports.getRouteById = async (req, res) => {
 exports.updateRoute = async (req, res) => {
   const { route_name, start_point, end_point, estimated_duration, stops } = req.body;
   try {
-    // SỬA: Thêm "|| []" để an toàn
     const stopsJson = JSON.stringify(stops || []);
 
     const result = await pool.query(
@@ -195,7 +193,7 @@ exports.assignDriver = async (req, res) => {
     if (!driver.rows.length)
       return res.status(400).json({ error: 'User ID này không phải là tài xế' });
 
-    // 2. Kiểm tra trùng lịch (Logic nâng cao sử dụng tstzrange)
+    // 2. Kiểm tra trùng lịch 
     const conflict = await pool.query(
       `SELECT 1 FROM assignments
        WHERE (driver_id=$1 OR bus_id=$2)
@@ -263,23 +261,92 @@ exports.getAssignmentById = async (req, res) => {
 };
 
 exports.updateAssignment = async (req, res) => {
-  const { start_time, end_time, status } = req.body;
+  const {
+    driver_id,
+    bus_id,
+    route_id,
+    start_time,
+    end_time,
+    status
+  } = req.body;
+
+  const assignmentId = req.params.id;
+
   try {
+    const current = await pool.query(
+      `SELECT * FROM assignments WHERE id = $1`,
+      [assignmentId]
+    );
+
+    if (!current.rows.length)
+      return res.status(404).json({ error: 'Phân công không tồn tại' });
+
+    const old = current.rows[0];
+
+    const finalDriver = driver_id ?? old.driver_id;
+    const finalBus    = bus_id    ?? old.bus_id;
+    const finalRoute  = route_id  ?? old.route_id;
+    const finalStart  = start_time ?? old.start_time;
+    const finalEnd    = end_time   ?? old.end_time;
+    const finalStatus = status     ?? old.status;
+
+    if (
+      finalDriver !== old.driver_id ||
+      finalBus !== old.bus_id ||
+      finalStart !== old.start_time ||
+      finalEnd !== old.end_time
+    ) {
+      const conflict = await pool.query(
+        `SELECT 1 FROM assignments
+         WHERE id <> $1
+           AND (driver_id=$2 OR bus_id=$3)
+           AND tstzrange(start_time, end_time)
+               && tstzrange($4, $5)`,
+        [
+          assignmentId,
+          finalDriver,
+          finalBus,
+          finalStart,
+          finalEnd
+        ]
+      );
+
+      if (conflict.rows.length) {
+        return res.status(409).json({
+          error: 'Tài xế hoặc xe đã có lịch trong khoảng thời gian này'
+        });
+      }
+    }
+
     const result = await pool.query(
       `UPDATE assignments
-       SET start_time=$1,
-           end_time=$2,
-           status=$3
-       WHERE id=$4 RETURNING *`,
-      [start_time, end_time, status, req.params.id]
+       SET driver_id = $1,
+           bus_id    = $2,
+           route_id  = $3,
+           start_time = $4,
+           end_time   = $5,
+           status     = $6
+       WHERE id = $7
+       RETURNING *`,
+      [
+        finalDriver,
+        finalBus,
+        finalRoute,
+        finalStart,
+        finalEnd,
+        finalStatus,
+        assignmentId
+      ]
     );
-    if (!result.rows.length)
-      return res.status(404).json({ error: 'Phân công không tồn tại' });
+
     res.json({ assignment: result.rows[0] });
+
   } catch (err) {
+    console.error(err);
     res.status(500).json({ error: err.message });
   }
 };
+
 
 exports.deleteAssignment = async (req, res) => {
   try {

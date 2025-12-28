@@ -25,7 +25,7 @@ export const connectMQTT = (topics: string[], onMessage: (topic: string, message
   const client = mqtt.connect(`wss://${host}:${options.port}/mqtt`, options);
 
   client.on('connect', () => {
-    console.log('✅ Frontend connected to MQTT');
+    console.log('Frontend connected to MQTT');
     topics.forEach(t => client.subscribe(t));
   });
 

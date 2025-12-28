@@ -34,6 +34,6 @@ app.get('/', (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`\n=============================================`);
-  console.log(`🚀 Server đang chạy tại: http://localhost:${PORT}`);
+  console.log(`Server đang chạy tại: http://localhost:${PORT}`);
   console.log(`=============================================\n`);
 });

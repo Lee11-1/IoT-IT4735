@@ -17,12 +17,9 @@ const DriverSchedule: React.FC = () => {
   try {
     const res = await getMySessions();
 
-    console.log('📌 getMySessions response:', res);
-    console.log('📌 sessions raw:', res.sessions);
-
     setSessions(res.sessions || []);
   } catch (error) {
-    console.error('❌ Lỗi gọi API getMySessions:', error);
+    console.error('Lỗi gọi API getMySessions:', error);
     message.error('Lỗi tải lịch trình');
   } finally {
     setLoading(false);
@@ -32,7 +29,6 @@ const DriverSchedule: React.FC = () => {
 
   useEffect(() => { fetchSessions(); }, []);
 
-  // Chuyển sang trang báo cáo, mang theo thông tin chuyến đi (item)
   const goToIncident = (item: any) => {
     navigate('/driver/incident', { state: { assignment: item } });
   };

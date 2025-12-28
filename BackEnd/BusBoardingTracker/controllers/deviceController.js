@@ -53,9 +53,6 @@ exports.triggerOTA = async (req, res) => {
         // 3. Cập nhật trạng thái thiết bị sang 'updating'
         await client.query(`UPDATE devices SET status = 'updating' WHERE id = $1`, [device_id]);
 
-        // Giả lập gửi lệnh xuống MQTT/Socket tới thiết bị tại đây...
-        // console.log(`Sending OTA command to ${device.hardware_id} URL: ${firmware_url}`);
-
         await client.query('COMMIT');
         
         res.json({ message: `Đã gửi lệnh OTA xuống thiết bị ${device.hardware_id}`, target: target_version });
@@ -71,7 +68,6 @@ exports.triggerOTA = async (req, res) => {
 // FC-04-03: Giám sát trạng thái (Heartbeat từ thiết bị gọi lên)
 exports.deviceHeartbeat = async (req, res) => {
     const { hardware_id, status, metrics } = req.body; 
-    // metrics: { cpu_temp: 45, ram_usage: 60, signal: -80 }
 
     try {
         const query = `
@@ -81,7 +77,6 @@ exports.deviceHeartbeat = async (req, res) => {
             RETURNING id, status, last_ping
         `;
         
-        // Lưu metrics mới nhất vào config (hoặc tạo bảng log riêng nếu cần lịch sử chi tiết)
         const metricsJson = JSON.stringify({ last_metrics: metrics });
 
         const result = await pool.query(query, [status || 'online', metricsJson, hardware_id]);
@@ -98,7 +93,6 @@ exports.deviceHeartbeat = async (req, res) => {
 // FC-04-03 (View): Lấy danh sách thiết bị Dashboard
 exports.getAllDevices = async (req, res) => {
     try {
-        // Lấy danh sách và tính toán trạng thái Online/Offline dựa trên last_ping
         // Nếu quá 5 phút không ping -> coi là Offline
         const query = `
             SELECT d.*, b.license_plate,
@@ -164,9 +158,7 @@ exports.restartDevice = async (req, res) => {
     const { device_id } = req.params;
 
     try {
-        // Logic thực tế: Gửi lệnh MQTT xuống topic 'device/{hardware_id}/cmd' với payload 'restart'
         
-        // Logic giả lập Database:
         const result = await pool.query(
             "UPDATE devices SET status = 'maintenance' WHERE id = $1 RETURNING hardware_id", 
             [device_id]
