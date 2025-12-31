@@ -88,11 +88,11 @@ exports.getCurrentPassengerCount = async (req, res) => {
     try {
         const query = `
             SELECT 
-                COUNT(*) FILTER (WHERE event_type = 'check_in')  AS total_check_in,
-                COUNT(*) FILTER (WHERE event_type = 'check_out') AS total_check_out,
+                COUNT(*) FILTER (WHERE event_type = 'check-in')  AS total_check_in,
+                COUNT(*) FILTER (WHERE event_type = 'check-out') AS total_check_out,
                 COALESCE(
-                    COUNT(*) FILTER (WHERE event_type = 'check_in') -
-                    COUNT(*) FILTER (WHERE event_type = 'check_out'),
+                    COUNT(*) FILTER (WHERE event_type = 'check-in') -
+                    COUNT(*) FILTER (WHERE event_type = 'check-out'),
                     0
                 ) AS current_passengers
             FROM passenger_logs
@@ -101,13 +101,18 @@ exports.getCurrentPassengerCount = async (req, res) => {
             AND timestamp < CURRENT_DATE + INTERVAL '1 day'
         `;
 
+        const query2 = `
+            SELECT status FROM buses WHERE id = $1
+        `
+
         const result = await pool.query(query, [assignment_id]);
-
+        const result2 = await pool.query(query2, [assignment_id])
         const row = result.rows[0];
-
+        const status = result2.rows[0].status
         res.json({
             assignment_id: Number(assignment_id),
             current_passengers: Number(row.current_passengers),
+            status: String(status),
             detail: {
                 total_check_in: Number(row.total_check_in),
                 total_check_out: Number(row.total_check_out)

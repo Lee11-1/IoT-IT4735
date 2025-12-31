@@ -68,3 +68,19 @@ export const closeDoor = async (assignmentId: number) => {
 
   return res.json();
 };
+
+export const approve = async (assignmentId: number) => {
+  const res = await fetch(
+    `${API_BASE_URL}${API_ENDPOINTS.DOOR.APPROVE}/${assignmentId}`,
+    {
+      method: 'GET',
+      headers: getAuthHeaders(),
+    }
+  );
+
+  if (!res.ok) {
+    throw new Error('Open door failed');
+  }
+
+  return res.json();
+};

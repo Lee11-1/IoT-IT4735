@@ -47,7 +47,8 @@ export const API_ENDPOINTS = {
   },
   DOOR:{
     OPEN: '/mqtt/door/open',
-    CLOSE: '/mqtt/door/close'
+    CLOSE: '/mqtt/door/close',
+    APPROVE: '/mqtt/device/approve'
   }
 
 } as const;
