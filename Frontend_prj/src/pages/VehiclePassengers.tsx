@@ -6,14 +6,14 @@ import { getPassengerCount, getPassengerHistory } from '../services/passengers';
 import dayjs from 'dayjs';
 import DataTable from '../components/DataTable';
 import { Tag } from "antd";
-import { connectMQTT, openDoor, closeDoor } from '../services/mqtt';
+import { connectMQTT, openDoor, closeDoor,approve } from '../services/mqtt';
 import { getUserInfo } from '../services/auth';
 
 interface PassengerHistory {
   id: number;
   license_plate: string;
   card_uid: string;
-  event_type: "check_in" | "check_out";
+  event_type: "check-in" | "check-out";
   timestamp: string;
 }
 const VehiclePassengers: React.FC = () => {
@@ -32,6 +32,7 @@ const VehiclePassengers: React.FC = () => {
     const [historyLoading, setHistoryLoading] = useState(false);
     const [openHover, setOpenHover] = React.useState(false);
     const [closeHover, setCloseHover] = React.useState(false);
+    const [status, setStatus] = React.useState('maintenance')
     const columnsHistory = [
       {
         title: "STT",
@@ -121,11 +122,12 @@ const VehiclePassengers: React.FC = () => {
       id: Date.now(), 
       license_plate: `Xe ${vehicleId}`, 
       card_uid: card_uid,
-      event_type: isCheckIn ? "check_in" : "check_out",
+      event_type: isCheckIn ? "check-in" : "check-out",
       timestamp: new Date().toISOString(),
     };
 
-    setHistory(prev => [newLog, ...prev]);
+    setHistory(prev => [ newLog, ...prev ]);
+
   });
 
   return () => {
@@ -148,7 +150,8 @@ const VehiclePassengers: React.FC = () => {
             (res && (res.detail?.total_check_in ?? res.totalIn)) ?? 0;
         const totalOut =
             (res && (res.detail?.total_check_out ?? res.totalOut)) ?? 0;
-
+        const status = (res && res.status) ?? "maintenance"
+        setStatus(status)
         setCurrent(currentCount);
         setTotalIn(totalIn);
         setTotalOut(totalOut);
@@ -203,7 +206,16 @@ const VehiclePassengers: React.FC = () => {
       console.log(error)
     }
   }
-
+  const handleApprove = async () => {
+    if(!vehicleId) {
+      return
+    }
+    try {
+      await approve(vehicleId)
+    } catch (error) {
+      console.log(error)
+    }
+  }
 
   return (
     <Card
@@ -260,6 +272,23 @@ const VehiclePassengers: React.FC = () => {
                 >
                   Close door
                 </button>
+                {status != "active" && <button
+                  style={{
+                    padding: '6px 12px',
+                    marginLeft: '10px',
+                    backgroundColor: closeHover ? '#1826e9ff' : '#1743d4ff',
+                    color: '#fff',
+                    border: 'none',
+                    borderRadius: 4,
+                    cursor: 'pointer',
+                    transition: 'background-color 0.2s',
+                  }}
+                  onMouseEnter={() => setCloseHover(true)}
+                  onMouseLeave={() => setCloseHover(false)}
+                  onClick={() => handleApprove()}
+                >
+                  Approve
+                </button>}
               </div>
             </td>
            ) }
