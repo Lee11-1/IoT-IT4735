@@ -4,6 +4,7 @@ import { Button, Modal, Form, Input, InputNumber, Select, Tag, Space, message, P
 import { EditOutlined, DeleteOutlined, CarOutlined, WifiOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import { getUserInfo } from '../services/auth';
+import { connectMQTT } from '../services/mqtt';
 
 import DataTable from '../components/DataTable';
 import type {BusData} from '../services/bus'
@@ -43,7 +44,27 @@ const AdminBusManager: React.FC = () => {
     }
   };
 
-  useEffect(() => { fetchBuses(); }, []);
+  useEffect(() => { fetchBuses(); 
+
+  const topicApprove = 'admin/approve';
+  const client = connectMQTT([topicApprove], (topic, message) => {
+    // if (topic === 'admin/approve') {
+      const approvedDeviceId = message; 
+      console.log("receipe", message)
+      setBuses(prev =>
+        prev.map(bus =>
+          bus.iot_device_id === approvedDeviceId
+            ? { ...bus, status: 'active' }
+            : bus
+        )
+      );
+    // }
+  });
+
+  return () => {
+    if (client) client.end();
+  };
+  }, []);
 
   // Modal Handlers
   const handleOpenModal = (bus?: BusResponse) => {

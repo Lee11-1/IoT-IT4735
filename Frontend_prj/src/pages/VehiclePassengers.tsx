@@ -186,32 +186,32 @@ const VehiclePassengers: React.FC = () => {
   };
 
   const handleOpenDoor = async () =>{
-    if(!vehicleId) {
+    if(!deviceId) {
       return
     }
     try {
-      await openDoor(vehicleId)
+      await openDoor(deviceId)
     } catch (error) {
       console.log(error)
     }
   }
 
   const handleCloseDoor = async () => {
-    if(!vehicleId) {
+    if(!deviceId) {
       return
     }
     try {
-      await closeDoor(vehicleId)
+      await closeDoor(deviceId)
     } catch (error) {
       console.log(error)
     }
   }
   const handleApprove = async () => {
-    if(!vehicleId) {
+    if(!deviceId) {
       return
     }
     try {
-      await approve(vehicleId)
+      await approve(deviceId)
     } catch (error) {
       console.log(error)
     }

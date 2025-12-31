@@ -37,7 +37,7 @@ export const connectMQTT = (topics: string[], onMessage: (topic: string, message
 };
 
 
-export const openDoor = async (assignmentId: number) => {
+export const openDoor = async (assignmentId: string) => {
   const res = await fetch(
     `${API_BASE_URL}${API_ENDPOINTS.DOOR.OPEN}/${assignmentId}`,
     {
@@ -53,7 +53,7 @@ export const openDoor = async (assignmentId: number) => {
   return res.json();
 };
 
-export const closeDoor = async (assignmentId: number) => {
+export const closeDoor = async (assignmentId: string) => {
   const res = await fetch(
     `${API_BASE_URL}${API_ENDPOINTS.DOOR.CLOSE}/${assignmentId}`,
     {
@@ -69,7 +69,7 @@ export const closeDoor = async (assignmentId: number) => {
   return res.json();
 };
 
-export const approve = async (assignmentId: number) => {
+export const approve = async (assignmentId: string) => {
   const res = await fetch(
     `${API_BASE_URL}${API_ENDPOINTS.DOOR.APPROVE}/${assignmentId}`,
     {
