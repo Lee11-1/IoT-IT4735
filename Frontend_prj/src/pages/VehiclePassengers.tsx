@@ -104,7 +104,7 @@ const VehiclePassengers: React.FC = () => {
   const topicOut = `${deviceId}/rfid/out`;
 
   fetchData(); 
-
+  fetchHistory();
   const client = connectMQTT([topicIn, topicOut], (topic, card_uid) => {
     const isCheckIn = topic.endsWith('/in');
     
@@ -237,41 +237,43 @@ const VehiclePassengers: React.FC = () => {
            { canManage && (
             <td colSpan={2} style={{ textAlign: 'right' }}>
               <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                
-                <button
-                  style={{
-                    marginRight: 10,
-                    padding: '6px 12px',
-                    backgroundColor: openHover ? '#43a047' : '#4CAF50',
-                    color: '#fff',
-                    border: 'none',
-                    borderRadius: 4,
-                    cursor: 'pointer',
-                    transition: 'background-color 0.2s',
-                  }}
-                  onMouseEnter={() => setOpenHover(true)}
-                  onMouseLeave={() => setOpenHover(false)}
-                  onClick={() => handleOpenDoor()}
-                >
-                  Open door
-                </button>
+                {status === "active" && (
+                  <>  
+                    <button
+                      style={{
+                        marginRight: 10,
+                        padding: '6px 12px',
+                        backgroundColor: openHover ? '#43a047' : '#4CAF50',
+                        color: '#fff',
+                        border: 'none',
+                        borderRadius: 4,
+                        cursor: 'pointer',
+                        transition: 'background-color 0.2s',
+                      }}
+                      onMouseEnter={() => setOpenHover(true)}
+                      onMouseLeave={() => setOpenHover(false)}
+                      onClick={() => handleOpenDoor()}
+                    >
+                      Open door
+                    </button>
 
-                <button
-                  style={{
-                    padding: '6px 12px',
-                    backgroundColor: closeHover ? '#e53935' : '#F44336',
-                    color: '#fff',
-                    border: 'none',
-                    borderRadius: 4,
-                    cursor: 'pointer',
-                    transition: 'background-color 0.2s',
-                  }}
-                  onMouseEnter={() => setCloseHover(true)}
-                  onMouseLeave={() => setCloseHover(false)}
-                  onClick={() => handleCloseDoor()}
-                >
-                  Close door
-                </button>
+                    <button
+                      style={{
+                        padding: '6px 12px',
+                        backgroundColor: closeHover ? '#e53935' : '#F44336',
+                        color: '#fff',
+                        border: 'none',
+                        borderRadius: 4,
+                        cursor: 'pointer',
+                        transition: 'background-color 0.2s',
+                      }}
+                      onMouseEnter={() => setCloseHover(true)}
+                      onMouseLeave={() => setCloseHover(false)}
+                      onClick={() => handleCloseDoor()}
+                    >
+                      Close door
+                    </button>
+                  </>)}
                 {status != "active" && <button
                   style={{
                     padding: '6px 12px',

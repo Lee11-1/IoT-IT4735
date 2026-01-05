@@ -5,6 +5,7 @@ import dayjs from 'dayjs';
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer 
 } from 'recharts';
+import { connectMQTT} from '../services/mqtt';
 
 // APIs
 import { getAllBuses } from '../services/bus'; // Import hàm lấy danh sách xe
@@ -16,6 +17,8 @@ const { Title } = Typography;
 const Home: React.FC = () => {
   const [buses, setBuses] = useState<any[]>([]);
   const [selectedBusId, setSelectedBusId] = useState<number | null>(null);
+
+  const [selectedBus, setSelectedBus] = useState<any>(null);
   const [dateRange, setDateRange] = useState<[dayjs.Dayjs, dayjs.Dayjs]>([
     dayjs().subtract(7, 'day'), // Mặc định lấy 7 ngày qua
     dayjs()
@@ -36,6 +39,7 @@ const Home: React.FC = () => {
         // Tự động chọn xe đầu tiên nếu có
         if (busList.length > 0) {
           setSelectedBusId(busList[0].id);
+          setSelectedBus(busList[0]);
         }
       } catch (error) {
         message.error('Không thể tải danh sách xe');
@@ -43,7 +47,46 @@ const Home: React.FC = () => {
     };
     fetchBuses();
   }, []);
+  useEffect(() => {
+    if (!selectedBus) return;
 
+    const vehicleId = selectedBus.iot_device_id;
+    const topicIn = `${vehicleId}/rfid/in`;
+    const topicOut = `${vehicleId}/rfid/out`;
+
+    const client = connectMQTT([topicIn, topicOut], (topic, card_uid) => {
+      const isCheckIn = topic.endsWith('/in');
+      const todayKey = dayjs().format('DD/MM');
+
+      // 1️⃣ Update SUMMARY realtime
+      setSummary(prev => ({
+        totalIn: prev.totalIn + (isCheckIn ? 1 : 0),
+        totalOut: prev.totalOut + (!isCheckIn ? 1 : 0),
+      }));
+
+      setChartData(prev =>
+          prev.map(item => {
+            if (item.date !== todayKey) return item;
+
+            return {
+              ...item,
+              boarding: isCheckIn ? item.boarding + 1 : item.boarding,
+              alighting: !isCheckIn ? item.alighting + 1 : item.alighting,
+            };
+          })
+        );
+
+
+      message.success(
+        `Thẻ ${card_uid} ${isCheckIn ? 'LÊN' : 'XUỐNG'} xe`
+      );
+    });
+
+    return () => {
+      console.log('Cleanup MQTT for', vehicleId);
+      client?.end();
+    };
+  }, [selectedBus]);
   // 2. Load dữ liệu hành khách khi Xe hoặc Ngày thay đổi
   useEffect(() => {
     const fetchData = async () => {
@@ -85,7 +128,6 @@ const Home: React.FC = () => {
       curr = curr.add(1, 'day');
     }
 
-    // Cộng dồn dữ liệu từ API
     logs.forEach((log: any) => {
       const dateKey = dayjs(log.timestamp).format('DD/MM');
       if (dataMap[dateKey]) {
@@ -117,7 +159,11 @@ const Home: React.FC = () => {
             style={{ width: 200 }} 
             placeholder="Chọn xe bus"
             value={selectedBusId}
-            onChange={setSelectedBusId}
+            onChange={(value) => {
+              setSelectedBusId(value);
+              const bus = buses.find(b => b.id === value);
+              setSelectedBus(bus);
+            }}
             loading={buses.length === 0}
           >
             {buses.map(b => (

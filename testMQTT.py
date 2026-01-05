@@ -7,7 +7,7 @@ MQTT_HOST = "76bf78e5731240cbb090e3284089c085.s1.eu.hivemq.cloud"
 MQTT_PORT = 8883
 MQTT_USER = "carController"
 MQTT_PASS = "Khaito4224!"
-IOT_DEVICE_ID = "ESP32_MAIN_BUS02"  # Thay đổi khớp với ID trên URL trình duyệt
+IOT_DEVICE_ID = "IOT-BUS-02"  # Thay đổi khớp với ID trên URL trình duyệt
 
 # Danh sách mã thẻ giả lập
 ALL_CARDS = [f"CARD_{i:03d}" for i in range(1, 21)] 
