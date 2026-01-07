@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Button, Modal, Form, Select, DatePicker, Tag, Space, message, Popconfirm,Row,Col } from 'antd';
 import { ScheduleOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
+import { getUserInfo } from '../services/auth';
 
 // Import Component chung vừa tạo
 import DataTable from '../components/DataTable';
@@ -23,6 +24,9 @@ const AdminAssignmentManager: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<any>(null);
   const [form] = Form.useForm();
+  const userInfo = getUserInfo();
+  const userRole = userInfo?.role || '';
+  const canManage = userRole !== 'passenger'; 
 
   const fetchData = async () => {
     setLoading(true);
@@ -103,7 +107,8 @@ const AdminAssignmentManager: React.FC = () => {
     { title: 'Tuyến', dataIndex: 'route_name' },
     { title: 'Bắt đầu', dataIndex: 'start_time', render: (t:string) => dayjs(t).format('DD/MM HH:mm') },
     { title: 'Trạng thái', dataIndex: 'status', render: (s:string) => <Tag color={s==='completed'?'green':'blue'}>{s}</Tag> },
-    {
+    ...(canManage ? [
+       {
       title: 'Hành động',
       render: (_: any, record: any) => (
         <Space>
@@ -114,6 +119,8 @@ const AdminAssignmentManager: React.FC = () => {
         </Space>
       ),
     },
+    ] : [])
+   
   ];
 
   return (
@@ -124,8 +131,7 @@ const AdminAssignmentManager: React.FC = () => {
         dataSource={assignments} 
         loading={loading}
         onReload={fetchData}
-        onAdd={() => handleOpenModal()}
-        
+        onAdd={canManage ? () => handleOpenModal() : undefined}
         searchPlaceholder="Tìm tên tài xế, biển số..."
         searchFields={['driver_name', 'license_plate', 'route_name']}
       />

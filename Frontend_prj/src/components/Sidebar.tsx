@@ -70,7 +70,7 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed }) => {
       path: '/assignments', 
       label: 'Phân công', 
       icon: <ScheduleOutlined />, 
-      roles: [ROLES.SYSTEM_ADMIN, ROLES.ADMIN, ROLES.STAFF] 
+      roles: [ROLES.SYSTEM_ADMIN, ROLES.ADMIN, ROLES.STAFF, ROLES.USER] 
     },
     { 
       path: '/sensors', 
