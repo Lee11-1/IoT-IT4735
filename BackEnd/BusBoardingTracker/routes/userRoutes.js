@@ -28,7 +28,7 @@ router.post('/lock-user',
 
 router.get('/',
     authenticateToken, 
-    authorizeRole(['system_admin']), 
+    authorizeRole(['system_admin', 'passenger']), 
     userController.getAllUser
 );
 router.post('/update', 

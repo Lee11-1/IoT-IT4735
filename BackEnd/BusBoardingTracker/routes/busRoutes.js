@@ -89,7 +89,7 @@ router.post('/assignments',
 // Danh sách phân công
 router.get('/assignments',
   authenticateToken,
-  authorizeRole(['admin', 'system_admin']),
+  authorizeRole(['admin', 'system_admin', 'passenger']),
   busController.getAllAssignments
 );
 
